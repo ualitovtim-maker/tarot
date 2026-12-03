@@ -1297,11 +1297,11 @@
       // 0. НАСТРОЙКИ ССЫЛОК И ВЕРОЯТНОСТИ ПЕРЕВЁРНУТОЙ КАРТЫ
       // =====================================================================
       // Ссылка на страницу оплаты СБП / Картой (pay.html на том же домене или внешний URL)
-      const PAY_PAGE_URL = new URL('pay.html', window.location.href).href;
+      const PAY_PAGE_URL = 'https://apitt-umber.vercel.app';
 
       // Шанс того, что карта в раскладе выпадет в ПЕРЕВЁРНУТОМ положении (0.28 = 28%).
       // Передаётся в Python-бот и нейросеть (is_reversed: true / false) для толкования!
-      const REVERSED_CARD_CHANCE = 0.28;
+      const REVERSED_CARD_CHANCE = 0.05;
 
       // =====================================================================
       // 1. TELEGRAM MINI APP INITIALIZATION + ПАРАМЕТРЫ URL (?view=profile)
