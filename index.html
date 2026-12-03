@@ -169,7 +169,7 @@
       50%      { transform: translateY(-4px); }
     }
 
-    /* Красная акцентная кнопка (Постичь толкование / Сделать расклад / Пополнить) */
+    /* Красная акцентная кнопка (Получить толкование / Сделать расклад / Пополнить) */
     .primary-tarot-btn {
       pointer-events: auto;
       cursor: pointer;
@@ -311,6 +311,16 @@
       transform: scale(0.95);
     }
 
+    /* Контурные SVG-иконки в стиле Таро */
+    .tarot-svg {
+      stroke: #ecc99e;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
     /* Главный экран */
     .home-layout {
       flex: 1;
@@ -404,8 +414,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .dock-btn svg {
+      width: 20px;
+      height: 20px;
     }
 
     .dock-btn:active {
@@ -450,6 +465,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .profile-avatar svg {
+      width: 32px;
+      height: 32px;
     }
 
     .profile-meta {
@@ -512,7 +532,12 @@
       color: #fff0db;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+    }
+
+    .balance-value svg {
+      width: 28px;
+      height: 28px;
     }
 
     .stats-grid {
@@ -528,18 +553,28 @@
       border-radius: 14px;
       padding: 12px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stat-tile svg {
+      width: 22px;
+      height: 22px;
+      margin-bottom: 2px;
     }
 
     .stat-tile .st-val {
       font-size: 22px;
       font-weight: 700;
       color: #f6e1c6;
+      line-height: 1.1;
     }
 
     .stat-tile .st-lbl {
       font-size: 12.5px;
       color: rgba(232, 200, 168, 0.75);
-      margin-top: 2px;
     }
 
     .topup-methods-box {
@@ -578,7 +613,12 @@
     .method-btn .m-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+    }
+
+    .method-btn .m-left svg {
+      width: 24px;
+      height: 24px;
     }
 
     .method-btn .m-sub {
@@ -1018,7 +1058,7 @@
 
       <div class="bottom-controls">
         <div id="hint-pill" class="hidden">Коснитесь колоды, чтобы совершить расклад</div>
-        <button id="to-bot-btn" class="primary-tarot-btn hidden-el" type="button">✦ Постичь толкование</button>
+        <button id="to-bot-btn" class="primary-tarot-btn hidden-el" type="button">Получить толкование</button>
       </div>
     </div>
 
@@ -1064,11 +1104,22 @@
 
           <div class="home-bottom-dock">
             <button id="btn-open-profile" class="dock-btn" type="button">
-              <span>👤</span>
+              <!-- Контурная зарисовка Таро: Зеркало / Силуэт Искателя -->
+              <svg class="tarot-svg" viewBox="0 0 24 24">
+                <ellipse cx="12" cy="11" rx="7" ry="9" />
+                <circle cx="12" cy="9" r="2.6" />
+                <path d="M7.8 16.2c1.1-2.1 2.7-3.1 4.2-3.1s3.1 1 4.2 3.1" />
+                <path d="M12 2v1M12 20v2M9 22h6" />
+              </svg>
               <span>Профиль</span>
             </button>
             <button id="btn-open-history" class="dock-btn" type="button">
-              <span>📜</span>
+              <!-- Контурная зарисовка Таро: Свиток Хроники Арканов -->
+              <svg class="tarot-svg" viewBox="0 0 24 24">
+                <path d="M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+                <path d="M5 7H3.5A1.5 1.5 0 0 0 2 8.5v9A1.5 1.5 0 0 0 3.5 19H5" />
+                <path d="M12.5 8.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" />
+              </svg>
               <span>История</span>
             </button>
           </div>
@@ -1084,12 +1135,23 @@
 
         <div class="profile-card">
           <div class="profile-user-row">
-            <div class="profile-avatar" id="prof-avatar">🔮</div>
+            <div class="profile-avatar" id="prof-avatar">
+              <svg class="tarot-svg" viewBox="0 0 32 32">
+                <circle cx="16" cy="14" r="8" />
+                <path d="M16 3v2M16 23v2M5 14H3M29 14h-2" />
+                <path d="M10 27c2-2 10-2 12 0" />
+              </svg>
+            </div>
             <div class="profile-meta">
               <div class="profile-name" id="prof-name">Искатель Судьбы</div>
               <div class="profile-id-pill" id="prof-id-copy" title="Нажмите, чтобы скопировать ID">
                 <span>ID: <strong id="prof-id-val">—</strong></span>
-                <span id="prof-copy-hint">📋</span>
+                <span id="prof-copy-hint" style="display:inline-flex; align-items:center;">
+                  <svg class="tarot-svg" style="width:14px; height:14px;" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="11" height="11" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </span>
               </div>
             </div>
           </div>
@@ -1099,7 +1161,12 @@
           <div>
             <div class="balance-label">Доступно раскладов</div>
             <div class="balance-value">
-              <span>🃏</span>
+              <!-- Зарисовка Таро: Веер из карт Арканов -->
+              <svg class="tarot-svg" viewBox="0 0 32 32">
+                <rect x="7" y="5" width="12" height="20" rx="2" transform="rotate(-10 13 15)" />
+                <rect x="13" y="6" width="12" height="20" rx="2" transform="rotate(8 19 16)" />
+                <path d="M18 12l1.2 2.6 2.6 1.2-2.6 1.2-1.2 2.6-1.2-2.6-2.6-1.2 2.6-1.2z" />
+              </svg>
               <span id="prof-spreads-bal">1</span>
             </div>
           </div>
@@ -1110,23 +1177,40 @@
 
         <div class="stats-grid">
           <div class="stat-tile">
+            <!-- Зарисовка Таро: Хрустальный шар / Око -->
+            <svg class="tarot-svg" viewBox="0 0 24 24">
+              <circle cx="12" cy="11" r="7" />
+              <path d="M8 20h8M10 18l-1 2M14 18l1 2" />
+              <path d="M12 7.5l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" />
+            </svg>
             <div class="st-val" id="prof-total-spreads">0</div>
             <div class="st-lbl">Проведено раскладов</div>
           </div>
           <div class="stat-tile">
+            <!-- Зарисовка Таро: Союз двух звёзд / Круг друзей -->
+            <svg class="tarot-svg" viewBox="0 0 24 24">
+              <circle cx="9" cy="9" r="3" />
+              <path d="M4 19c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5" />
+              <circle cx="16.5" cy="8.5" r="2.3" />
+              <path d="M15.5 14.5c2.2.3 4.2 1.8 4.5 4.5" />
+            </svg>
             <div class="st-val" id="prof-refs-count">0</div>
             <div class="st-lbl">Приглашено друзей</div>
           </div>
         </div>
 
         <button id="btn-toggle-topup" class="primary-tarot-btn" style="max-width:100%;" type="button">
-          ✦ Пополнить расклады
+          Пополнить расклады
         </button>
 
         <div id="topup-methods-box" class="topup-methods-box">
           <button id="btn-pay-stars" class="method-btn" type="button">
             <span class="m-left">
-              <span style="font-size:20px;">⭐️</span>
+              <!-- Зарисовка Таро: Путеводная Звезда Аркана -->
+              <svg class="tarot-svg" viewBox="0 0 24 24">
+                <path d="M12 2l2.6 6.8L21.5 11l-6.9 2.2L12 20l-2.6-6.8L2.5 11l6.9-2.2z" />
+                <circle cx="12" cy="11" r="1.5" />
+              </svg>
               <span>Оплатить Telegram Stars</span>
             </span>
             <span class="m-sub">В боте ›</span>
@@ -1134,7 +1218,11 @@
 
           <button id="btn-pay-sbp" class="method-btn" type="button">
             <span class="m-left">
-              <span style="font-size:20px;">💳</span>
+              <!-- Зарисовка Таро: Золотой Пентакль -->
+              <svg class="tarot-svg" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="12,5.5 13.9,10.2 19,10.2 14.9,13.2 16.4,18 12,15 7.6,18 9.1,13.2 5,10.2 10.1,10.2" />
+              </svg>
               <span>Оплатить картой / СБП</span>
             </span>
             <span class="m-sub">ЮKassa ›</span>
@@ -1296,11 +1384,7 @@
       // =====================================================================
       // 0. НАСТРОЙКИ ССЫЛОК И ВЕРОЯТНОСТИ ПЕРЕВЁРНУТОЙ КАРТЫ
       // =====================================================================
-      // Ссылка на страницу оплаты СБП / Картой (pay.html на том же домене или внешний URL)
       const PAY_PAGE_URL = 'https://apitt-umber.vercel.app';
-
-      // Шанс того, что карта в раскладе выпадет в ПЕРЕВЁРНУТОМ положении (0.28 = 28%).
-      // Передаётся в Python-бот и нейросеть (is_reversed: true / false) для толкования!
       const REVERSED_CARD_CHANCE = 0.05;
 
       // =====================================================================
@@ -1356,7 +1440,9 @@
           avatarEl.innerHTML = `<img src="${userProfileData.photoUrl}" alt="Avatar" />`;
         } else {
           const initials = (userProfileData.name || 'И').trim().charAt(0).toUpperCase();
-          avatarEl.textContent = initials || '🔮';
+          if (initials) {
+            avatarEl.textContent = initials;
+          }
         }
       }
 
@@ -1643,19 +1729,18 @@
         try {
           navigator.clipboard.writeText(String(userProfileData.id));
           const hint = document.getElementById('prof-copy-hint');
+          const origHtml = hint.innerHTML;
           hint.textContent = '✓ Скопировано';
-          setTimeout(() => { hint.textContent = '📋'; }, 1600);
+          setTimeout(() => { hint.innerHTML = origHtml; }, 1600);
         } catch (_) {}
       });
 
-      // Показать / скрыть способы пополнения в профиле
       document.getElementById('btn-toggle-topup').addEventListener('click', () => {
         haptic('medium');
         const box = document.getElementById('topup-methods-box');
         box.classList.toggle('visible');
       });
 
-      // Оплата звёздами -> закрываем мини-апп и сообщаем боту открыть меню звёзд
       document.getElementById('btn-pay-stars').addEventListener('click', () => {
         haptic('success');
         const payload = JSON.stringify({
@@ -1676,7 +1761,6 @@
         alert('Для пополнения Telegram Stars вы будете переадресованы в бота.');
       });
 
-      // Оплата картой / СБП -> открываем pay.html с автоподстановкой user_id и баланса
       document.getElementById('btn-pay-sbp').addEventListener('click', () => {
         haptic('medium');
         const payUrl = new URL(PAY_PAGE_URL);
@@ -1693,7 +1777,6 @@
         }
       });
 
-      // Автоматическое увеличение высоты поля ввода своего вопроса
       const customInputEl = document.getElementById('custom-question-input');
       const validationBoxEl = document.getElementById('custom-validation');
       const validationTextEl = document.getElementById('validation-text');
@@ -1731,7 +1814,6 @@
         }
       });
 
-      // Рендер 10 квадратных кнопок тем
       const topicsGridEl = document.getElementById('topics-grid');
       const questionsListEl = document.getElementById('questions-list');
       const selectedTopicLabelEl = document.getElementById('selected-topic-label');
@@ -1864,7 +1946,7 @@
       const CARD_BACK_FILE = 'Обратная сторона.png';
 
       // =====================================================================
-      // 6. THREE.JS СЦЕНА, КАМЕРА И ОСВЕЩЕНИЕ
+      // 6. THREE.JS СЦЕНА, КАМЕРА И ОСВЕЩЕНИЕ (СТОЛ ПОЛНОСТЬЮ ЗАКРЫВАЕТ НИЗ ЭКРАНА)
       // =====================================================================
       const canvas = document.getElementById('webgl-canvas');
       const renderer = new THREE.WebGLRenderer({
@@ -1882,7 +1964,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 60);
+      const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 60);
 
       function updateCameraForViewport() {
         const w = window.innerWidth;
@@ -1890,14 +1972,16 @@
         const aspect = w / h;
         camera.aspect = aspect;
 
+        // Камера расположена ближе и под оптимальным углом, чтобы 3D-стол без зазоров
+        // перекрывал нижний край экрана и стол на Фон.png на любых пропорциях телефона
         if (aspect < 0.72) {
-          camera.fov = 38;
-          camera.position.set(0, 3.45, 6.65);
-          camera.lookAt(0, 1.02, 0.25);
+          camera.fov = 40;
+          camera.position.set(0, 3.22, 6.05);
+          camera.lookAt(0, 0.88, 0.25);
         } else {
-          camera.fov = 36;
-          camera.position.set(0, 3.60, 6.85);
-          camera.lookAt(0, 0.95, 0.2);
+          camera.fov = 38;
+          camera.position.set(0, 3.40, 6.35);
+          camera.lookAt(0, 0.85, 0.20);
         }
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -1940,7 +2024,7 @@
       scene.add(revealSpot);
 
       // =====================================================================
-      // 7. 3D-СТОЛ С БАРХАТНОЙ СКАТЕРТЬЮ
+      // 7. 3D-СТОЛ С БАРХАТНОЙ СКАТЕРТЬЮ (БЕЗ ЗАЗОРА ВНИЗУ ЭКРАНА)
       // =====================================================================
       function createVelvetTableTextures() {
         const size = 1024;
@@ -2129,14 +2213,16 @@
       tableTopMesh.receiveShadow = true;
       tableGroup.add(tableTopMesh);
 
-      const skirtGeo = new THREE.CylinderGeometry(TABLE_RADIUS * 1.005, TABLE_RADIUS * 1.14, 2.35, 96, 12, true);
+      // Удлинённая юбка скатерти вниз (3.60), чтобы внизу экрана никогда не было видно обрыва стола
+      const skirtHeight = 3.60;
+      const skirtGeo = new THREE.CylinderGeometry(TABLE_RADIUS * 1.005, TABLE_RADIUS * 1.18, skirtHeight, 96, 14, true);
       const posAttr = skirtGeo.attributes.position;
       for (let i = 0; i < posAttr.count; i++) {
         const x = posAttr.getX(i);
         const y = posAttr.getY(i);
         const z = posAttr.getZ(i);
         const angle = Math.atan2(z, x);
-        const depthFactor = THREE.MathUtils.clamp((1.175 - y) / 2.35, 0, 1);
+        const depthFactor = THREE.MathUtils.clamp((skirtHeight * 0.5 - y) / skirtHeight, 0, 1);
         const fold =
           Math.sin(angle * 18) * 0.065 +
           Math.sin(angle * 31 + 1.1) * 0.03 +
@@ -2155,7 +2241,7 @@
         metalness: 0.04
       });
       const skirtMesh = new THREE.Mesh(skirtGeo, skirtMat);
-      skirtMesh.position.y = TABLE_Y - 1.24;
+      skirtMesh.position.y = TABLE_Y - (skirtHeight * 0.5) - 0.06;
       skirtMesh.receiveShadow = true;
       tableGroup.add(skirtMesh);
 
@@ -2997,7 +3083,6 @@
         drawnCards = [];
         for (let i = 0; i < count; i++) {
           const cardObj = cards[deckOrder.pop()];
-          // Случайный шанс выпадения перевёрнутой карты (REVERSED_CARD_CHANCE)
           cardObj.isReversed = Math.random() < REVERSED_CARD_CHANCE;
           drawnCards.push(cardObj);
         }
@@ -3026,9 +3111,6 @@
         await texturesReadyPromise;
         await waitMs(220);
 
-        // ===================================================================
-        // ПОДЪЁМ ПЕРЕД КАМЕРОЙ, ПОВОРОТ НА 180° (С УЧЁТОМ ПЕРЕВЁРНУТОЙ КАРТЫ)
-        // ===================================================================
         appState = 'REVEALING';
         haptic('success');
 
@@ -3059,7 +3141,6 @@
         );
         const revealBackQuat = new THREE.Quaternion().setFromRotationMatrix(rotBackMatrix);
 
-        // Прямое положение лицом к камере
         const rotFaceUprightMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone().negate(),
           camForward.clone(),
@@ -3067,7 +3148,6 @@
         );
         const revealFaceUprightQuat = new THREE.Quaternion().setFromRotationMatrix(rotFaceUprightMatrix);
 
-        // Перевёрнутое положение лицом к камере (разворот на 180° в плоскости карты)
         const rotFaceReversedMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone(),
           camForward.clone(),
@@ -3170,7 +3250,6 @@
         historyList.unshift(record);
         saveHistory(historyList);
 
-        // Итоговый объект для передачи в Python-бота и нейросеть (учитывает позицию и перевёрнутость)
         window.LAST_TAROT_READING = {
           action: 'tarot_reading_result',
           user_id: userProfileData.id,
