@@ -100,7 +100,7 @@
     .scene-top-bar {
       width: 100%;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       gap: 8px;
     }
@@ -170,17 +170,21 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 10px;
     }
 
     #hint-pill {
-      padding: 10px 22px;
+      max-width: calc(100vw - 24px);
+      padding: 9px 16px;
       border-radius: 999px;
       background: rgba(18, 4, 8, 0.80);
       border: 1px solid rgba(218, 172, 122, 0.44);
       color: #f3dcc0;
-      font-size: 16px;
-      letter-spacing: 0.05em;
+      font-size: clamp(12.5px, 3.6vw, 15.5px);
+      white-space: nowrap;
+      text-align: center;
+      letter-spacing: 0.03em;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -980,9 +984,7 @@
     <div id="scene-ui">
       <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
         <div class="scene-top-bar">
-          <button id="scene-menu-btn" class="mini-chip" type="button">✦ Сменить вопрос</button>
           <button id="scene-debug-btn" class="mini-chip" type="button">🛠 Дебаг карт</button>
-          <button id="scene-history-btn" class="mini-chip" type="button">📜 История</button>
         </div>
         <div id="active-question-badge" class="active-question-badge">
           <div class="q-label" id="badge-spread-type">Расклад на 3 карты</div>
@@ -1545,21 +1547,6 @@
         }
       });
 
-      document.getElementById('scene-menu-btn').addEventListener('click', async () => {
-        if (appState !== 'IDLE' && appState !== 'DONE') return;
-        if (appState === 'DONE') {
-          await returnDrawnCardsToDeck(true);
-        }
-        openMenu('screen-home');
-      });
-
-      document.getElementById('scene-history-btn').addEventListener('click', () => {
-        if (appState !== 'IDLE' && appState !== 'DONE') return;
-        lastMenuBeforeHistory = 'TABLE';
-        renderHistoryList();
-        openMenu('screen-history');
-      });
-
       document.getElementById('scene-debug-btn').addEventListener('click', () => {
         if (appState !== 'IDLE' && appState !== 'DONE') return;
         lastMenuBeforeDebug = 'TABLE';
@@ -1724,7 +1711,6 @@
 
       const scene = new THREE.Scene();
 
-      // Умеренный FOV 38° — убирает перспективное растягивание карт по краям на узких телефонах
       const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 60);
 
       function updateCameraForViewport() {
@@ -2102,7 +2088,8 @@
         () => {}
       );
 
-      // Перебираем все возможные варианты имени файла (с номером аркана, без номера, с двойным пробелом, с "ё", разный регистр)
+      // Перебираем варианты имени файла:
+      // БЕЗ замены "е" на "ё", но с поддержкой NFD-формы буквы "й" (macOS) и замены "й" -> "и"
       function getCardFilenameCandidates(cardName) {
         const rawNames = [];
         const addRaw = (s) => {
@@ -2116,21 +2103,12 @@
         const stripped = cardName.replace(/^[0-9-]+\s*аркан\s*-\s*/i, '').trim();
         addRaw(stripped);
 
-        // Замена "е" на "ё"
-        const yoMap = [
-          ['Влюбленные', 'Влюблённые'],
-          ['Четверка', 'Четвёрка'],
-          ['Пятерка', 'Пятёрка'],
-          ['Шестерка', 'Шестёрка'],
-          ['Семерка', 'Семёрка'],
-          ['Восьмерка', 'Восьмёрка']
-        ];
+        // Исправление конфликта буквы "й" (NFD macOS "и\u0306" + вариант с обычной "и")
         [...rawNames].forEach((base) => {
-          let mod = base;
-          yoMap.forEach(([a, b]) => {
-            if (mod.includes(a)) mod = mod.replace(a, b);
-          });
-          addRaw(mod);
+          if (base.includes('й') || base.includes('Й')) {
+            addRaw(base.normalize('NFD'));
+            addRaw(base.replace(/й/g, 'и').replace(/Й/g, 'И'));
+          }
         });
 
         // Варианты регистра (нижний регистр и Каждое Слово С Заглавной)
@@ -2219,7 +2197,7 @@
           const isFileProto = window.location.protocol === 'file:';
           const reason = isFileProto
             ? 'Открыто через file:// (браузер блокирует локальные PNG — нужен http/https сервер)'
-            : `Файл не найден в корне (проверены: ${triedFiles.slice(0, 3).join(', ')})`;
+            : `Файл не найден в корне (проверены: ${triedFiles.slice(0, 4).join(', ')})`;
 
           const res = {
             tex: fb,
@@ -2240,17 +2218,19 @@
       }
 
       // =====================================================================
-      // 9. 78 ОБЪЁМНЫХ 3D-КАРТ (КОМПАКТНЫЙ РАЗМЕР ДЛЯ УЗКОГО ЭКРАНА ТЕЛЕФОНА)
+      // 9. 78 ОБЪЁМНЫХ 3D-КАРТ С РАЗВЁРНУТОЙ НА 180° ТЕКСТУРОЙ ЛИЦЕВОЙ СТОРОНЫ
       // =====================================================================
       const CARD_W = 0.56;
       const CARD_H = 0.96;
       const CARD_THICKNESS = 0.0072;
-      const CARD_CORNER_RADIUS = 0.018; // Совсем лёгкое, аккуратное скругление углов
+      const CARD_CORNER_RADIUS = 0.018;
       const DECK_HOME = new THREE.Vector3(0, TABLE_Y, -1.18);
 
+      // Создаём BoxGeometry с лёгким скруглением углов и переворотом UV на 180° у нижней грани (-Y, лицевая сторона)
       function createSlightlyRoundedBoxGeometry(width, thickness, height, radius) {
         const geo = new THREE.BoxGeometry(width, thickness, height, 10, 1, 14);
         const pos = geo.attributes.position;
+        const uv = geo.attributes.uv;
         const hw = width * 0.5;
         const hh = height * 0.5;
         const r = Math.min(radius, hw * 0.35, hh * 0.35);
@@ -2276,7 +2256,21 @@
             }
           }
         }
+
+        // Разворачиваем UV лицевой грани (group 3, -Y) ровно на 180° (u -> 1 - u, v -> 1 - v),
+        // чтобы при подъёме лицом к камере и укладке на стол картинка всегда была строго вертикально (головой вверх)
+        const index = geo.index;
+        const bottomGroup = geo.groups[3];
+        const bottomVerts = new Set();
+        for (let i = bottomGroup.start; i < bottomGroup.start + bottomGroup.count; i++) {
+          bottomVerts.add(index ? index.getX(i) : i);
+        }
+        bottomVerts.forEach((vi) => {
+          uv.setXY(vi, 1.0 - uv.getX(vi), 1.0 - uv.getY(vi));
+        });
+
         pos.needsUpdate = true;
+        uv.needsUpdate = true;
         geo.computeVertexNormals();
         return geo;
       }
@@ -2480,7 +2474,7 @@
       }
 
       // =====================================================================
-      // 11. ОРИГИНАЛЬНЫЕ 3D-ТАСОВКИ КАРТ (БЕЗ ИЗМЕНЕНИЙ)
+      // 11. 3D-ТАСОВКИ КАРТ
       // =====================================================================
       const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
@@ -2799,11 +2793,10 @@
       }
 
       // =====================================================================
-      // 12. КОМПАКТНАЯ ВЫДАЧА 3 ИЛИ 6 КАРТ В ЭКРАН ТЕЛЕФОНА + ЧЕСТНЫЙ ПОВОРОТ 180°
+      // 12. КОМПАКТНАЯ ВЫДАЧА 3 ИЛИ 6 КАРТ + ПОВОРОТ НА 180° + ПРЯМАЯ УКЛАДКА
       // =====================================================================
       function getTableSpreadSlots(count) {
         if (count === 6) {
-          // 2 аккуратных ряда по 3 карты строго в пределах стола и узкого экрана телефона
           return [
             new THREE.Vector3(-0.66, TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, -0.02),
             new THREE.Vector3(0.0,   TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.01),
@@ -2821,7 +2814,7 @@
       }
 
       let drawnCards = [];
-      let appState = 'IDLE'; // IDLE | SHUFFLING | DEALING | REVEALING | DONE
+      let appState = 'IDLE';
 
       async function returnDrawnCardsToDeck(silent = false) {
         if (drawnCards.length === 0) return;
@@ -2900,7 +2893,7 @@
         await waitMs(220);
 
         // ===================================================================
-        // ПОДЪЁМ ПЕРЕД КАМЕРОЙ (БЕЗ РАСТЯГИВАНИЯ!) И ПОВОРОТ РОВНО НА 180°
+        // ПОДЪЁМ ПЕРЕД КАМЕРОЙ, ПОВОРОТ НА 180° И УКЛАДКА ЛИЦОМ ВВЕРХ
         // ===================================================================
         appState = 'REVEALING';
         haptic('success');
@@ -2910,8 +2903,6 @@
         const camRight = new THREE.Vector3().crossVectors(camForward, camera.up).normalize();
         const camUp = new THREE.Vector3().crossVectors(camRight, camForward).normalize();
 
-        // Автоподбор дистанции по ширине и высоте экрана телефона, чтобы 3 или 6 карт
-        // со своим родным размером 100% помещались в кадр без обрезки и растяжения
         const spacingX = CARD_W + 0.075;
         const spacingY = CARD_H + 0.11;
         const totalSpanW = 2 * spacingX + CARD_W;
@@ -2927,7 +2918,7 @@
           .addScaledVector(camForward, distFromCam)
           .addScaledVector(camUp, -0.04);
 
-        // Базис 1: Карта поднята рубашкой (+Y) к камере, верх рубашки (-Z) смотрит вверх (+camUp)
+        // Базис 1: Поднята рубашкой (+Y) к камере, верх рубашки (-Z) вверх (+camUp)
         const rotBackMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone(),
           camForward.clone().negate(),
@@ -2935,7 +2926,7 @@
         );
         const revealBackQuat = new THREE.Quaternion().setFromRotationMatrix(rotBackMatrix);
 
-        // Базис 2: Карта развёрнута ровно на 180° лицом (-Y) к камере, верх карты (-Z) смотрит вверх (+camUp)
+        // Базис 2: Развёрнута ровно на 180° лицом (-Y) к камере, верх лица вверх (+camUp)
         const rotFaceMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone().negate(),
           camForward.clone(),
@@ -2969,7 +2960,7 @@
           }
         });
 
-        // Шаг 2: Поворачиваем каждую карту ровно на 180° (от 0 до PI) вокруг своей вертикали
+        // Шаг 2: Поворачиваем ровно на 180° лицом к камере
         await animateDuration(650, (raw) => {
           for (let i = 0; i < count; i++) {
             const c = drawnCards[i];
@@ -2981,7 +2972,6 @@
           }
         });
 
-        // Фиксируем строго на 180° лицом к нам
         for (let i = 0; i < count; i++) {
           drawnCards[i].mesh.quaternion.copy(revealFaceQuat);
           drawnCards[i].mesh.position.copy(revealTargets[i]);
@@ -2990,8 +2980,8 @@
         // Держим 3 секунды перед камерой
         await waitMs(3000);
 
-        // Шаг 3: Опускаем карты обратно на стол ЛИЦОМ ВВЕРХ и ГОЛОВОЙ ОТ НАС (к стене, как и положено!)
-        // Поворот вокруг оси X на Math.PI кладёт нижнюю грань (-Y = лицо) вверх, а -Z (верх карты) направляет от нас к стене!
+        // Шаг 3: Просто опускаем карты на стол без лишнего разворота
+        // Поворот по Z на Math.PI кладёт лицевую грань (-Y) вверх, а верх карты направляет от камеры к стене!
         const downStarts = drawnCards.map((c) => ({
           pos: c.mesh.position.clone(),
           quat: c.mesh.quaternion.clone()
@@ -3005,7 +2995,7 @@
             const col = i % 3;
             const dstPos = tableSlots[i].clone();
             const dstQuat = new THREE.Quaternion().setFromEuler(
-              new THREE.Euler(Math.PI, (col - 1) * -0.025, 0)
+              new THREE.Euler(0, (col - 1) * -0.025, Math.PI)
             );
             c.mesh.position.lerpVectors(downStarts[i].pos, dstPos, t);
             c.mesh.position.y += Math.sin(t * Math.PI) * 0.22;
