@@ -97,42 +97,9 @@
       padding: var(--tg-safe-top) 16px max(22px, env(safe-area-inset-bottom));
     }
 
-    .scene-top-bar {
-      width: 100%;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mini-chip {
-      pointer-events: auto;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(18, 4, 8, 0.82);
-      border: 1px solid rgba(218, 172, 122, 0.38);
-      color: #f0d7b8;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
-      transition: opacity 0.3s ease, transform 0.2s ease;
-    }
-
-    .mini-chip:active {
-      transform: scale(0.95);
-    }
-
     .active-question-badge {
       max-width: 94%;
-      margin-top: 8px;
+      margin-top: 0px;
       padding: 8px 16px;
       border-radius: 14px;
       background: rgba(18, 4, 8, 0.78);
@@ -346,7 +313,7 @@
       transform: scale(0.95);
     }
 
-    /* Главный экран: «Выберите путь вопроса» опущен ниже ближе к кнопкам, «История» в самом низу */
+    /* Главный экран: «Выберите путь вопроса» и кнопки расположены повыше, «История» в самом низу */
     .home-layout {
       flex: 1;
       display: flex;
@@ -355,9 +322,8 @@
     }
 
     .home-main-block {
-      margin-top: auto;
+      margin-top: 14px;
       margin-bottom: auto;
-      padding-top: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -446,23 +412,6 @@
 
     .history-entry-btn:active {
       transform: scale(0.98);
-    }
-
-    .debug-entry-btn {
-      width: 100%;
-      cursor: pointer;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: rgba(16, 4, 8, 0.65);
-      border: 1px dashed rgba(212, 163, 114, 0.28);
-      color: rgba(218, 176, 132, 0.75);
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
 
     /* Бесшовное растворение (размытие/затухание) сверху и снизу при скролле */
@@ -621,17 +570,18 @@
       flex-shrink: 0;
     }
 
-    /* Экран ввода своего вопроса */
+    /* Экран ввода своего вопроса с авторасширяющимся полем (без внутреннего скролла) */
     .custom-q-box {
       display: flex;
       flex-direction: column;
       gap: 12px;
       flex: 1;
+      min-height: 0;
     }
 
     .custom-textarea {
       width: 100%;
-      min-height: 130px;
+      min-height: 110px;
       padding: 14px 16px;
       border-radius: 16px;
       background: rgba(16, 3, 7, 0.9);
@@ -641,10 +591,12 @@
       font-size: 18px;
       line-height: 1.35;
       resize: none;
+      overflow: hidden;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
       touch-action: auto;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .custom-textarea::placeholder {
@@ -873,105 +825,6 @@
       font-style: italic;
       color: rgba(232, 200, 168, 0.7);
     }
-
-    /* ==================== ДЕБАГ-ПАНЕЛЬ ЗАГРУЗКИ 78 КАРТ ==================== */
-    .debug-summary-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(24, 5, 10, 0.9);
-      border: 1px solid rgba(216, 168, 118, 0.38);
-      margin-bottom: 8px;
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-
-    .debug-recheck-btn {
-      cursor: pointer;
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(235, 190, 134, 0.6);
-      background: rgba(78, 12, 24, 0.9);
-      color: #f8e5cc;
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .debug-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .debug-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(18, 4, 8, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 12px;
-    }
-
-    .debug-row.ok {
-      border-color: rgba(94, 214, 138, 0.35);
-    }
-
-    .debug-row.fail {
-      border-color: rgba(245, 101, 101, 0.5);
-      background: rgba(68, 10, 18, 0.65);
-    }
-
-    .debug-thumb {
-      width: 28px;
-      height: 46px;
-      border-radius: 3px;
-      object-fit: cover;
-      background: #140307;
-      border: 1px solid rgba(216, 168, 118, 0.4);
-      flex-shrink: 0;
-    }
-
-    .debug-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .debug-info .d-name {
-      font-weight: 600;
-      color: #f6e2c8;
-      margin-bottom: 2px;
-    }
-
-    .debug-info .d-path {
-      font-size: 11px;
-      color: rgba(232, 200, 168, 0.72);
-      word-break: break-all;
-    }
-
-    .debug-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 7px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-
-    .debug-badge.ok {
-      background: rgba(34, 139, 78, 0.35);
-      color: #86efac;
-    }
-
-    .debug-badge.fail {
-      background: rgba(185, 28, 28, 0.45);
-      color: #fca5a5;
-    }
   </style>
 </head>
 <body>
@@ -983,9 +836,6 @@
     <!-- UI поверх 3D-стола -->
     <div id="scene-ui">
       <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
-        <div class="scene-top-bar">
-          <button id="scene-debug-btn" class="mini-chip" type="button">🛠 Дебаг карт</button>
-        </div>
         <div id="active-question-badge" class="active-question-badge">
           <div class="q-label" id="badge-spread-type">Расклад на 3 карты</div>
           <div class="q-text" id="badge-question-text"></div>
@@ -1043,10 +893,6 @@
               <span>📜</span>
               <span>История раскладов</span>
             </button>
-            <button id="btn-open-debug" class="debug-entry-btn" type="button">
-              <span>🛠</span>
-              <span>Дебаг-режим загрузки карт (78 PNG)</span>
-            </button>
           </div>
         </div>
       </div>
@@ -1098,8 +944,9 @@
           <textarea
             id="custom-question-input"
             class="custom-textarea"
+            rows="3"
             placeholder="Например: Как будут развиваться наши отношения с загаданным человеком в ближайшие два месяца?"
-            maxlength="280"
+            maxlength="420"
           ></textarea>
 
           <div id="custom-validation" class="validation-box">
@@ -1191,23 +1038,6 @@
               <div class="lbl">Толкование Арканов</div>
               <div id="detail-interpretation-text" class="txt"></div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ЭКРАН 8: Дебаг-режим загрузки всех 78 PNG-файлов -->
-      <div id="screen-debug" class="menu-screen">
-        <div class="nav-row">
-          <button id="back-from-debug" class="back-link" type="button">← Назад</button>
-          <span style="font-size:12px; color:#d4a372; font-family:'Inter',sans-serif;">DEBUG PNG (78)</span>
-        </div>
-        <div class="debug-summary-bar">
-          <span id="debug-summary-text">Проверка файлов...</span>
-          <button id="debug-recheck-btn" class="debug-recheck-btn" type="button">Перепроверить все</button>
-        </div>
-        <div class="scroll-fade-wrap">
-          <div class="scroll-area">
-            <div id="debug-list" class="debug-list"></div>
           </div>
         </div>
       </div>
@@ -1439,7 +1269,6 @@
       let currentSpreadCount = 3;
       let lastMenuBeforeSpread = 'screen-home';
       let lastMenuBeforeHistory = 'screen-home';
-      let lastMenuBeforeDebug = 'screen-home';
 
       function loadHistory() {
         try {
@@ -1509,10 +1338,26 @@
         showMenuScreen('screen-topics');
       });
 
+      const customInputEl = document.getElementById('custom-question-input');
+      const validationBoxEl = document.getElementById('custom-validation');
+      const validationTextEl = document.getElementById('validation-text');
+
+      // Автоматическое увеличение высоты поля ввода по мере набора текста
+      function autoResizeCustomTextarea() {
+        customInputEl.style.height = 'auto';
+        const maxAvailable = Math.max(150, window.innerHeight * 0.44);
+        const nextHeight = Math.min(customInputEl.scrollHeight, maxAvailable);
+        customInputEl.style.height = `${Math.max(110, nextHeight)}px`;
+        customInputEl.style.overflowY = customInputEl.scrollHeight > maxAvailable ? 'auto' : 'hidden';
+      }
+
+      customInputEl.addEventListener('input', autoResizeCustomTextarea);
+
       document.getElementById('btn-open-custom').addEventListener('click', () => {
         haptic('light');
-        document.getElementById('custom-validation').classList.remove('visible');
+        validationBoxEl.classList.remove('visible');
         showMenuScreen('screen-custom');
+        requestAnimationFrame(autoResizeCustomTextarea);
       });
 
       document.getElementById('btn-open-history').addEventListener('click', () => {
@@ -1522,13 +1367,6 @@
         showMenuScreen('screen-history');
       });
 
-      document.getElementById('btn-open-debug').addEventListener('click', () => {
-        haptic('light');
-        lastMenuBeforeDebug = 'screen-home';
-        renderDebugList();
-        showMenuScreen('screen-debug');
-      });
-
       document.getElementById('back-from-history').addEventListener('click', () => {
         haptic('light');
         if (lastMenuBeforeHistory === 'TABLE') {
@@ -1536,22 +1374,6 @@
         } else {
           showMenuScreen(lastMenuBeforeHistory);
         }
-      });
-
-      document.getElementById('back-from-debug').addEventListener('click', () => {
-        haptic('light');
-        if (lastMenuBeforeDebug === 'TABLE') {
-          menuBackdropEl.classList.add('closed');
-        } else {
-          showMenuScreen(lastMenuBeforeDebug);
-        }
-      });
-
-      document.getElementById('scene-debug-btn').addEventListener('click', () => {
-        if (appState !== 'IDLE' && appState !== 'DONE') return;
-        lastMenuBeforeDebug = 'TABLE';
-        renderDebugList();
-        openMenu('screen-debug');
       });
 
       // Рендер 10 квадратных кнопок тем
@@ -1586,10 +1408,6 @@
       });
 
       // Валидация своего вопроса
-      const customInputEl = document.getElementById('custom-question-input');
-      const validationBoxEl = document.getElementById('custom-validation');
-      const validationTextEl = document.getElementById('validation-text');
-
       function validateCustomQuestion(rawText) {
         const cleaned = rawText.trim().replace(/\s+/g, ' ');
         if (!cleaned) {
@@ -1989,7 +1807,7 @@
       tableGroup.add(skirtMesh);
 
       // =====================================================================
-      // 8. ПОЛНАЯ ЗАГРУЗКА ВСЕХ 78 ЛИЦЕВЫХ PNG + ДИАГНОСТИКА (DEBUG)
+      // 8. ПОЛНАЯ ЗАГРУЗКА ВСЕХ 78 ЛИЦЕВЫХ PNG + РУБАШКИ
       // =====================================================================
       const texLoader = new THREE.TextureLoader();
 
@@ -2088,8 +1906,6 @@
         () => {}
       );
 
-      // Перебираем варианты имени файла:
-      // БЕЗ замены "е" на "ё", но с поддержкой NFD-формы буквы "й" (macOS) и замены "й" -> "и"
       function getCardFilenameCandidates(cardName) {
         const rawNames = [];
         const addRaw = (s) => {
@@ -2099,11 +1915,9 @@
         addRaw(cardName);
         if (cardName === '8 аркан - Сила') addRaw('8 аркан -  Сила');
 
-        // Без префикса "X аркан - "
         const stripped = cardName.replace(/^[0-9-]+\s*аркан\s*-\s*/i, '').trim();
         addRaw(stripped);
 
-        // Исправление конфликта буквы "й" (NFD macOS "и\u0306" + вариант с обычной "и")
         [...rawNames].forEach((base) => {
           if (base.includes('й') || base.includes('Й')) {
             addRaw(base.normalize('NFD'));
@@ -2111,7 +1925,6 @@
           }
         });
 
-        // Варианты регистра (нижний регистр и Каждое Слово С Заглавной)
         [...rawNames].forEach((base) => {
           addRaw(base.toLowerCase());
           addRaw(base.replace(/(^|\s)\S/g, (m) => m.toUpperCase()));
@@ -2132,7 +1945,7 @@
           const timer = setTimeout(() => {
             if (!settled) {
               settled = true;
-              reject(new Error('Таймаут загрузки (2.5с)'));
+              reject(new Error('timeout'));
             }
           }, timeoutMs);
 
@@ -2151,14 +1964,14 @@
               if (settled) return;
               settled = true;
               clearTimeout(timer);
-              reject(new Error('404 / Не найден'));
+              reject(new Error('404'));
             }
           );
         });
       }
 
-      function ensureCardFaceTexture(cardObj, forceRetry = false) {
-        if (!forceRetry && faceTextureCache.has(cardObj.name)) {
+      function ensureCardFaceTexture(cardObj) {
+        if (faceTextureCache.has(cardObj.name)) {
           const cached = faceTextureCache.get(cardObj.name);
           cardObj.faceMat.map = cached.tex;
           cardObj.faceMat.needsUpdate = true;
@@ -2166,24 +1979,20 @@
           return Promise.resolve(cached);
         }
 
-        if (!forceRetry && faceLoadPromises.has(cardObj.name)) {
+        if (faceLoadPromises.has(cardObj.name)) {
           return faceLoadPromises.get(cardObj.name);
         }
 
         const p = (async () => {
           const candidates = getCardFilenameCandidates(cardObj.name);
-          const triedFiles = [];
 
           for (const cand of candidates) {
-            triedFiles.push(cand.rawFile);
             try {
               const tex = await loadImageWithTimeout(cand.encodedUrl, 2500);
               const res = {
                 tex,
                 url: cand.encodedUrl,
-                rawFile: cand.rawFile,
-                isFallback: false,
-                reason: 'OK'
+                isFallback: false
               };
               faceTextureCache.set(cardObj.name, res);
               cardObj.faceMat.map = tex;
@@ -2194,17 +2003,10 @@
           }
 
           const fb = createFallbackFaceTexture(cardObj.name);
-          const isFileProto = window.location.protocol === 'file:';
-          const reason = isFileProto
-            ? 'Открыто через file:// (браузер блокирует локальные PNG — нужен http/https сервер)'
-            : `Файл не найден в корне (проверены: ${triedFiles.slice(0, 4).join(', ')})`;
-
           const res = {
             tex: fb,
             url: '',
-            rawFile: candidates[0].rawFile,
-            isFallback: true,
-            reason
+            isFallback: true
           };
           faceTextureCache.set(cardObj.name, res);
           cardObj.faceMat.map = fb;
@@ -2226,7 +2028,6 @@
       const CARD_CORNER_RADIUS = 0.018;
       const DECK_HOME = new THREE.Vector3(0, TABLE_Y, -1.18);
 
-      // Создаём BoxGeometry с лёгким скруглением углов и переворотом UV на 180° у нижней грани (-Y, лицевая сторона)
       function createSlightlyRoundedBoxGeometry(width, thickness, height, radius) {
         const geo = new THREE.BoxGeometry(width, thickness, height, 10, 1, 14);
         const pos = geo.attributes.position;
@@ -2257,8 +2058,6 @@
           }
         }
 
-        // Разворачиваем UV лицевой грани (group 3, -Y) ровно на 180° (u -> 1 - u, v -> 1 - v),
-        // чтобы при подъёме лицом к камере и укладке на стол картинка всегда была строго вертикально (головой вверх)
         const index = geo.index;
         const bottomGroup = geo.groups[3];
         const bottomVerts = new Set();
@@ -2296,7 +2095,6 @@
           metalness: 0.04
         });
 
-        // Грани BoxGeometry: [right, left, top (+Y = рубашка), bottom (-Y = лицо), front, back]
         const materials = [
           edgeMaterial,
           edgeMaterial,
@@ -2330,15 +2128,14 @@
         deckGroup.add(mesh);
       }
 
-      // Предзагрузка всех 78 лицевых PNG-файлов сразу при старте
-      async function preloadAll78Cards(forceRetry = false) {
+      async function preloadAll78Cards() {
         const batchSize = 6;
         for (let i = 0; i < cards.length; i += batchSize) {
           const batch = cards.slice(i, i + batchSize);
-          await Promise.all(batch.map((c) => ensureCardFaceTexture(c, forceRetry)));
+          await Promise.all(batch.map((c) => ensureCardFaceTexture(c)));
         }
       }
-      preloadAll78Cards(false);
+      preloadAll78Cards();
 
       function placeDeckAtHome(instant = true) {
         for (let stackIdx = 0; stackIdx < deckOrder.length; stackIdx++) {
@@ -2870,7 +2667,6 @@
         const texturesReadyPromise = Promise.all(drawnCards.map((c) => ensureCardFaceTexture(c)));
         const tableSlots = getTableSpreadSlots(count);
 
-        // Выкладываем на стол рубашкой вверх
         for (let i = 0; i < count; i++) {
           const c = drawnCards[i];
           const col = i % 3;
@@ -2918,7 +2714,6 @@
           .addScaledVector(camForward, distFromCam)
           .addScaledVector(camUp, -0.04);
 
-        // Базис 1: Поднята рубашкой (+Y) к камере, верх рубашки (-Z) вверх (+camUp)
         const rotBackMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone(),
           camForward.clone().negate(),
@@ -2926,7 +2721,6 @@
         );
         const revealBackQuat = new THREE.Quaternion().setFromRotationMatrix(rotBackMatrix);
 
-        // Базис 2: Развёрнута ровно на 180° лицом (-Y) к камере, верх лица вверх (+camUp)
         const rotFaceMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone().negate(),
           camForward.clone(),
@@ -2949,7 +2743,6 @@
             .addScaledVector(camUp, offsetY);
         });
 
-        // Шаг 1: Поднимаем карты перед камерой (рубашкой к нам)
         await animateDuration(480, (raw) => {
           const t = easeOutCubic(raw);
           revealSpot.intensity = 2.0 * t;
@@ -2960,7 +2753,6 @@
           }
         });
 
-        // Шаг 2: Поворачиваем ровно на 180° лицом к камере
         await animateDuration(650, (raw) => {
           for (let i = 0; i < count; i++) {
             const c = drawnCards[i];
@@ -2977,11 +2769,8 @@
           drawnCards[i].mesh.position.copy(revealTargets[i]);
         }
 
-        // Держим 3 секунды перед камерой
         await waitMs(3000);
 
-        // Шаг 3: Просто опускаем карты на стол без лишнего разворота
-        // Поворот по Z на Math.PI кладёт лицевую грань (-Y) вверх, а верх карты направляет от камеры к стене!
         const downStarts = drawnCards.map((c) => ({
           pos: c.mesh.position.clone(),
           quat: c.mesh.quaternion.clone()
@@ -3005,7 +2794,6 @@
 
         animateDuration(550, (t) => { magicEffectsIntensity = 0.28 + 0.52 * t; });
 
-        // Сохраняем расклад в историю и формируем данные для Python-бота
         const nowStr = new Date().toLocaleString('ru-RU', {
           day: '2-digit',
           month: '2-digit',
@@ -3066,7 +2854,7 @@
       });
 
       // =====================================================================
-      // 13. РЕНДЕР ИСТОРИИ РАСКЛАДОВ И ДЕБАГ-СПИСКА 78 КАРТ
+      // 13. РЕНДЕР ИСТОРИИ РАСКЛАДОВ
       // =====================================================================
       const historyListEl = document.getElementById('history-list');
 
@@ -3134,61 +2922,6 @@
           historyListEl.appendChild(row);
         });
       }
-
-      // Рендер Дебаг-режима по всем 78 картам
-      const debugListEl = document.getElementById('debug-list');
-      const debugSummaryEl = document.getElementById('debug-summary-text');
-
-      async function renderDebugList(forceRetry = false) {
-        debugSummaryEl.textContent = 'Проверяем 78 файлов...';
-        debugListEl.innerHTML = '';
-
-        await preloadAll78Cards(forceRetry);
-
-        let okCount = 0;
-        let failCount = 0;
-
-        cards.forEach((c) => {
-          const info = faceTextureCache.get(c.name);
-          const isOk = info && !info.isFallback;
-          if (isOk) okCount++;
-          else failCount++;
-
-          const row = document.createElement('div');
-          row.className = `debug-row ${isOk ? 'ok' : 'fail'}`;
-
-          const img = document.createElement('img');
-          img.className = 'debug-thumb';
-          if (isOk && info.url) {
-            img.src = info.url;
-          } else {
-            img.style.opacity = '0.25';
-          }
-
-          const box = document.createElement('div');
-          box.className = 'debug-info';
-          box.innerHTML = `
-            <div class="d-name">${c.id + 1}. ${c.name}</div>
-            <div class="d-path">${isOk ? 'Файл: ' + info.rawFile : (info ? info.reason : 'Не проверено')}</div>
-          `;
-
-          const badge = document.createElement('div');
-          badge.className = `debug-badge ${isOk ? 'ok' : 'fail'}`;
-          badge.textContent = isOk ? 'НАЙДЕН' : 'НЕТ PNG';
-
-          row.appendChild(img);
-          row.appendChild(box);
-          row.appendChild(badge);
-          debugListEl.appendChild(row);
-        });
-
-        debugSummaryEl.textContent = `Найдено: ${okCount}/78 • Ошибок: ${failCount}`;
-      }
-
-      document.getElementById('debug-recheck-btn').addEventListener('click', () => {
-        haptic('medium');
-        renderDebugList(true);
-      });
 
       // =====================================================================
       // 14. ИНТЕРАКТИВ: НАЖАТИЕ НА КОЛОДУ (RAYCASTER)
