@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Таро — 3D Расклад</title>
+  <title>Таро — 3D Расклад и Профиль</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
 
     * {
       box-sizing: border-box;
@@ -79,7 +79,6 @@
       display: block;
     }
 
-    /* Единый безопасный верхний отступ под кнопки Telegram Fullscreen (Закрыть / Свернуть / Меню) */
     :root {
       --tg-safe-top: calc(max(18px, env(safe-area-inset-top)) + 68px);
     }
@@ -170,6 +169,7 @@
       50%      { transform: translateY(-4px); }
     }
 
+    /* Красная акцентная кнопка (Постичь толкование / Сделать расклад / Пополнить) */
     .primary-tarot-btn {
       pointer-events: auto;
       cursor: pointer;
@@ -177,21 +177,21 @@
       max-width: 320px;
       padding: 14px 22px;
       border-radius: 999px;
-      border: 1px solid rgba(235, 190, 134, 0.74);
-      background: linear-gradient(180deg, rgba(104, 18, 34, 0.95) 0%, rgba(48, 7, 15, 0.98) 100%);
-      color: #f8e5cc;
+      border: 1px solid rgba(248, 178, 166, 0.72);
+      background: linear-gradient(180deg, #b81d38 0%, #6b0d1f 100%);
+      color: #fff3e6;
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.10em;
       text-transform: uppercase;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 22px rgba(196, 124, 68, 0.25), inset 0 1px 0 rgba(255, 232, 198, 0.3);
-      transition: opacity 0.4s ease, transform 0.3s ease, filter 0.2s ease;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.82), 0 0 24px rgba(196, 28, 56, 0.38), inset 0 1px 0 rgba(255, 224, 214, 0.35);
+      transition: opacity 0.4s ease, transform 0.25s ease, filter 0.2s ease;
     }
 
     .primary-tarot-btn:active {
       transform: scale(0.97);
-      filter: brightness(1.15);
+      filter: brightness(1.14);
     }
 
     .hidden-el {
@@ -205,7 +205,7 @@
       position: absolute;
       inset: 0;
       z-index: 10;
-      background: radial-gradient(circle at 50% 35%, rgba(18, 3, 7, 0.80) 0%, rgba(6, 1, 3, 0.94) 100%);
+      background: radial-gradient(circle at 50% 35%, rgba(18, 3, 7, 0.82) 0%, rgba(6, 1, 3, 0.95) 100%);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
@@ -241,7 +241,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Заголовки меню */
     .arcana-header {
       text-align: center;
       margin-bottom: 12px;
@@ -284,7 +283,6 @@
       margin-top: 4px;
     }
 
-    /* Навигационная панель под кнопками Telegram */
     .nav-row {
       display: flex;
       align-items: center;
@@ -313,7 +311,7 @@
       transform: scale(0.95);
     }
 
-    /* Главный экран: «Выберите путь вопроса» и кнопки расположены повыше, «История» в самом низу */
+    /* Главный экран */
     .home-layout {
       flex: 1;
       display: flex;
@@ -322,17 +320,17 @@
     }
 
     .home-main-block {
-      margin-top: 14px;
+      margin-top: 12px;
       margin-bottom: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .choice-card {
       cursor: pointer;
       position: relative;
-      padding: 19px 18px;
+      padding: 18px 18px;
       border-radius: 18px;
       background: linear-gradient(160deg, rgba(44, 8, 17, 0.90) 0%, rgba(18, 3, 7, 0.95) 100%);
       border: 1px solid rgba(222, 176, 124, 0.45);
@@ -385,36 +383,211 @@
     .home-bottom-dock {
       flex-shrink: 0;
       padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    .history-entry-btn {
+    .dock-btn {
       width: 100%;
       cursor: pointer;
-      padding: 14px 18px;
+      padding: 13px 12px;
       border-radius: 14px;
-      background: rgba(24, 5, 10, 0.86);
+      background: rgba(24, 5, 10, 0.88);
       border: 1px solid rgba(212, 163, 114, 0.38);
       color: #ebd2b3;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 7px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
     }
 
-    .history-entry-btn:active {
+    .dock-btn:active {
+      transform: scale(0.97);
+      border-color: rgba(242, 202, 148, 0.8);
+    }
+
+    /* ==================== ЭКРАН ПРОФИЛЯ (В ЕДИНОМ СТИЛЕ ТАРО) ==================== */
+    .profile-card {
+      background: linear-gradient(165deg, rgba(42, 7, 16, 0.92) 0%, rgba(16, 3, 7, 0.96) 100%);
+      border: 1px solid rgba(222, 176, 124, 0.44);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 224, 184, 0.16);
+      margin-bottom: 12px;
+    }
+
+    .profile-user-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid #dfa972;
+      background: radial-gradient(circle, #5e1123 0%, #1d0409 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: #f6e1c6;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(212, 152, 92, 0.25);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f8e5cc;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-id-pill {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(12, 2, 5, 0.85);
+      border: 1px solid rgba(216, 168, 118, 0.34);
+      font-family: 'Inter', monospace;
+      font-size: 12px;
+      color: #e4c39b;
+      cursor: pointer;
+    }
+
+    .profile-id-pill:active {
+      transform: scale(0.96);
+    }
+
+    .balance-box {
+      background: linear-gradient(160deg, rgba(58, 10, 22, 0.92) 0%, rgba(22, 4, 9, 0.96) 100%);
+      border: 1px solid rgba(235, 190, 134, 0.5);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .balance-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(228, 186, 140, 0.8);
+      margin-bottom: 4px;
+    }
+
+    .balance-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff0db;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-tile {
+      background: rgba(22, 4, 9, 0.86);
+      border: 1px solid rgba(216, 168, 118, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-tile .st-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f6e1c6;
+    }
+
+    .stat-tile .st-lbl {
+      font-size: 12.5px;
+      color: rgba(232, 200, 168, 0.75);
+      margin-top: 2px;
+    }
+
+    .topup-methods-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      animation: fadeSlideIn 0.25s ease forwards;
+    }
+
+    .topup-methods-box.visible {
+      display: flex;
+    }
+
+    .method-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(224, 178, 126, 0.48);
+      background: linear-gradient(160deg, rgba(44, 8, 17, 0.92) 0%, rgba(18, 3, 7, 0.96) 100%);
+      color: #f7e3c8;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.16s ease;
+    }
+
+    .method-btn:active {
       transform: scale(0.98);
     }
 
-    /* Бесшовное растворение (размытие/затухание) сверху и снизу при скролле */
+    .method-btn .m-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .method-btn .m-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(232, 200, 168, 0.78);
+    }
+
+    /* Бесшовное растворение при скролле */
     .scroll-fade-wrap {
       position: relative;
       flex: 1;
@@ -535,7 +708,6 @@
       letter-spacing: 0.02em;
     }
 
-    /* Список заготовленных вопросов внутри темы */
     .questions-list {
       display: flex;
       flex-direction: column;
@@ -570,7 +742,6 @@
       flex-shrink: 0;
     }
 
-    /* Экран ввода своего вопроса с авторасширяющимся полем (без внутреннего скролла) */
     .custom-q-box {
       display: flex;
       flex-direction: column;
@@ -637,7 +808,6 @@
       font-weight: 600;
     }
 
-    /* Выбор количества карт (3 или 6) */
     .spread-cards-grid {
       display: flex;
       flex-direction: column;
@@ -787,6 +957,10 @@
       background: #1a060b;
     }
 
+    .hist-card-thumb img.reversed-img {
+      transform: rotate(180deg);
+    }
+
     .hist-card-thumb span {
       font-size: 11.5px;
       font-weight: 600;
@@ -848,7 +1022,7 @@
       </div>
     </div>
 
-    <!-- Затемнённое меню перед раскладом -->
+    <!-- Затемнённое меню -->
     <div id="menu-backdrop">
       <!-- ЭКРАН 1: Главный выбор -->
       <div id="screen-home" class="menu-screen active">
@@ -889,15 +1063,86 @@
           </div>
 
           <div class="home-bottom-dock">
-            <button id="btn-open-history" class="history-entry-btn" type="button">
+            <button id="btn-open-profile" class="dock-btn" type="button">
+              <span>👤</span>
+              <span>Профиль</span>
+            </button>
+            <button id="btn-open-history" class="dock-btn" type="button">
               <span>📜</span>
-              <span>История раскладов</span>
+              <span>История</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ЭКРАН 2: Сетка тем (квадратные кнопки в стиле Таро + бесшовное размытие сверху/снизу) -->
+      <!-- ЭКРАН ПРОФИЛЯ (?view=profile или кнопка «Профиль») -->
+      <div id="screen-profile" class="menu-screen">
+        <div class="nav-row">
+          <button class="back-link" data-back="screen-home" type="button">← К раскладам</button>
+          <span style="font-size:13px; color:#d4a372; letter-spacing:0.1em; text-transform:uppercase;">Обитель Искателя</span>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-user-row">
+            <div class="profile-avatar" id="prof-avatar">🔮</div>
+            <div class="profile-meta">
+              <div class="profile-name" id="prof-name">Искатель Судьбы</div>
+              <div class="profile-id-pill" id="prof-id-copy" title="Нажмите, чтобы скопировать ID">
+                <span>ID: <strong id="prof-id-val">—</strong></span>
+                <span id="prof-copy-hint">📋</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="balance-box">
+          <div>
+            <div class="balance-label">Доступно раскладов</div>
+            <div class="balance-value">
+              <span>🃏</span>
+              <span id="prof-spreads-bal">1</span>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:13px; color:rgba(236,206,174,0.78); max-width:140px; line-height:1.25;">
+            1 расклад = 1 сеанс с колодой
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="st-val" id="prof-total-spreads">0</div>
+            <div class="st-lbl">Проведено раскладов</div>
+          </div>
+          <div class="stat-tile">
+            <div class="st-val" id="prof-refs-count">0</div>
+            <div class="st-lbl">Приглашено друзей</div>
+          </div>
+        </div>
+
+        <button id="btn-toggle-topup" class="primary-tarot-btn" style="max-width:100%;" type="button">
+          ✦ Пополнить расклады
+        </button>
+
+        <div id="topup-methods-box" class="topup-methods-box">
+          <button id="btn-pay-stars" class="method-btn" type="button">
+            <span class="m-left">
+              <span style="font-size:20px;">⭐️</span>
+              <span>Оплатить Telegram Stars</span>
+            </span>
+            <span class="m-sub">В боте ›</span>
+          </button>
+
+          <button id="btn-pay-sbp" class="method-btn" type="button">
+            <span class="m-left">
+              <span style="font-size:20px;">💳</span>
+              <span>Оплатить картой / СБП</span>
+            </span>
+            <span class="m-sub">ЮKassa ›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 2: Сетка тем -->
       <div id="screen-topics" class="menu-screen">
         <div class="nav-row">
           <button class="back-link" data-back="screen-home" type="button">← Назад</button>
@@ -1049,7 +1294,17 @@
       'use strict';
 
       // =====================================================================
-      // 1. TELEGRAM MINI APP INITIALIZATION
+      // 0. НАСТРОЙКИ ССЫЛОК И ВЕРОЯТНОСТИ ПЕРЕВЁРНУТОЙ КАРТЫ
+      // =====================================================================
+      // Ссылка на страницу оплаты СБП / Картой (pay.html на том же домене или внешний URL)
+      const PAY_PAGE_URL = new URL('pay.html', window.location.href).href;
+
+      // Шанс того, что карта в раскладе выпадет в ПЕРЕВЁРНУТОМ положении (0.28 = 28%).
+      // Передаётся в Python-бот и нейросеть (is_reversed: true / false) для толкования!
+      const REVERSED_CARD_CHANCE = 0.28;
+
+      // =====================================================================
+      // 1. TELEGRAM MINI APP INITIALIZATION + ПАРАМЕТРЫ URL (?view=profile)
       // =====================================================================
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
@@ -1072,6 +1327,37 @@
             else tg.HapticFeedback.impactOccurred(type);
           }
         } catch (_) {}
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+
+      const userProfileData = {
+        id: urlParams.get('user_id') || (tgUser ? String(tgUser.id) : '000000'),
+        name: urlParams.get('name') || (tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : 'Искатель Судьбы'),
+        photoUrl: tgUser && tgUser.photo_url ? tgUser.photo_url : '',
+        spreadsBalance: parseInt(urlParams.get('balance') || '1', 10),
+        totalSpreads: parseInt(urlParams.get('total') || '0', 10),
+        referrals: parseInt(urlParams.get('refs') || '0', 10)
+      };
+
+      function renderProfileUI() {
+        document.getElementById('prof-name').textContent = userProfileData.name || 'Искатель Судьбы';
+        document.getElementById('prof-id-val').textContent = userProfileData.id;
+        document.getElementById('prof-spreads-bal').textContent = isNaN(userProfileData.spreadsBalance) ? 1 : userProfileData.spreadsBalance;
+
+        const histCount = loadHistory().length;
+        const shownTotal = Math.max(isNaN(userProfileData.totalSpreads) ? 0 : userProfileData.totalSpreads, histCount);
+        document.getElementById('prof-total-spreads').textContent = shownTotal;
+        document.getElementById('prof-refs-count').textContent = isNaN(userProfileData.referrals) ? 0 : userProfileData.referrals;
+
+        const avatarEl = document.getElementById('prof-avatar');
+        if (userProfileData.photoUrl) {
+          avatarEl.innerHTML = `<img src="${userProfileData.photoUrl}" alt="Avatar" />`;
+        } else {
+          const initials = (userProfileData.name || 'И').trim().charAt(0).toUpperCase();
+          avatarEl.textContent = initials || '🔮';
+        }
       }
 
       // =====================================================================
@@ -1286,16 +1572,19 @@
       }
 
       function buildDraftInterpretation(question, cardsList) {
-        const names = cardsList.map((c, idx) => `${idx + 1}. «${c.name}»`).join('\n');
+        const names = cardsList.map((c, idx) => {
+          const orient = c.isReversed ? ' (перевёрнутая)' : ' (прямая)';
+          return `${idx + 1}. «${c.name}»${orient}`;
+        }).join('\n');
         return (
           `Ваш вопрос: «${question}»\n\n` +
           `Выпавшие Арканы (${cardsList.length} шт.):\n${names}\n\n` +
-          `[Заготовка для ИИ-таролога]: Нейросеть сопоставит символизм выпавших карт и их позиции с контекстом вашего запроса, чтобы дать целостный ответ.`
+          `[Заготовка для ИИ-таролога]: Нейросеть учтёт значение каждой карты, её позицию, прямое или перевёрнутое положение и взаимосвязь всех выпавших карт.`
         );
       }
 
       // =====================================================================
-      // 4. УПРАВЛЕНИЕ ЭКРАНАМИ МЕНЮ И ВАЛИДАЦИЕЙ ВОПРОСА
+      // 4. УПРАВЛЕНИЕ ЭКРАНАМИ МЕНЮ И ПРОФИЛЕМ
       // =====================================================================
       const menuBackdropEl = document.getElementById('menu-backdrop');
       const hintPillEl = document.getElementById('hint-pill');
@@ -1312,6 +1601,9 @@
 
       function openMenu(screenId = 'screen-home') {
         haptic('light');
+        if (screenId === 'screen-profile') {
+          renderProfileUI();
+        }
         showMenuScreen(screenId);
         menuBackdropEl.classList.remove('closed');
       }
@@ -1338,11 +1630,74 @@
         showMenuScreen('screen-topics');
       });
 
+      document.getElementById('btn-open-profile').addEventListener('click', () => {
+        haptic('light');
+        document.getElementById('topup-methods-box').classList.remove('visible');
+        renderProfileUI();
+        showMenuScreen('screen-profile');
+      });
+
+      // Копирование ID в профиле
+      document.getElementById('prof-id-copy').addEventListener('click', () => {
+        haptic('light');
+        try {
+          navigator.clipboard.writeText(String(userProfileData.id));
+          const hint = document.getElementById('prof-copy-hint');
+          hint.textContent = '✓ Скопировано';
+          setTimeout(() => { hint.textContent = '📋'; }, 1600);
+        } catch (_) {}
+      });
+
+      // Показать / скрыть способы пополнения в профиле
+      document.getElementById('btn-toggle-topup').addEventListener('click', () => {
+        haptic('medium');
+        const box = document.getElementById('topup-methods-box');
+        box.classList.toggle('visible');
+      });
+
+      // Оплата звёздами -> закрываем мини-апп и сообщаем боту открыть меню звёзд
+      document.getElementById('btn-pay-stars').addEventListener('click', () => {
+        haptic('success');
+        const payload = JSON.stringify({
+          action: 'open_stars_topup',
+          user_id: userProfileData.id
+        });
+        if (tg) {
+          try {
+            if (typeof tg.sendData === 'function') {
+              tg.sendData(payload);
+            }
+            tg.close();
+            return;
+          } catch (e) {
+            console.warn('sendData stars fallback:', e);
+          }
+        }
+        alert('Для пополнения Telegram Stars вы будете переадресованы в бота.');
+      });
+
+      // Оплата картой / СБП -> открываем pay.html с автоподстановкой user_id и баланса
+      document.getElementById('btn-pay-sbp').addEventListener('click', () => {
+        haptic('medium');
+        const payUrl = new URL(PAY_PAGE_URL);
+        if (userProfileData.id && userProfileData.id !== '000000') {
+          payUrl.searchParams.set('user_id', userProfileData.id);
+        }
+        if (!isNaN(userProfileData.spreadsBalance)) {
+          payUrl.searchParams.set('balance', String(userProfileData.spreadsBalance));
+        }
+        if (tg && typeof tg.openLink === 'function') {
+          tg.openLink(payUrl.href);
+        } else {
+          window.open(payUrl.href, '_blank');
+        }
+      });
+
+      // Автоматическое увеличение высоты поля ввода своего вопроса
       const customInputEl = document.getElementById('custom-question-input');
       const validationBoxEl = document.getElementById('custom-validation');
       const validationTextEl = document.getElementById('validation-text');
 
-      // Автоматическое увеличение высоты поля ввода по мере набора текста
       function autoResizeCustomTextarea() {
         customInputEl.style.height = 'auto';
         const maxAvailable = Math.max(150, window.innerHeight * 0.44);
@@ -1407,7 +1762,6 @@
         topicsGridEl.appendChild(tile);
       });
 
-      // Валидация своего вопроса
       function validateCustomQuestion(rawText) {
         const cleaned = rawText.trim().replace(/\s+/g, ' ');
         if (!cleaned) {
@@ -1459,7 +1813,7 @@
       });
 
       // =====================================================================
-      // 5. ПОЛНЫЙ СПИСОК 78 КАРТ ТАРО (ИМЕНА ФАЙЛОВ БЕЗ .png)
+      // 5. ПОЛНЫЙ СПИСОК 78 КАРТ ТАРО
       // =====================================================================
       const TAROT_CARDS = [
         // Старшие арканы (22)
@@ -1528,7 +1882,6 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const scene = new THREE.Scene();
-
       const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 60);
 
       function updateCameraForViewport() {
@@ -1827,24 +2180,6 @@
         g.strokeRect(24, 24, 464, 816);
         g.lineWidth = 2.5;
         g.strokeRect(38, 38, 436, 788);
-        g.save();
-        g.translate(256, 432);
-        g.strokeStyle = 'rgba(218, 170, 120, 0.85)';
-        g.lineWidth = 3;
-        g.beginPath();
-        g.arc(0, 0, 130, 0, Math.PI * 2);
-        g.stroke();
-        g.fillStyle = '#e0b484';
-        g.beginPath();
-        for (let i = 0; i < 16; i++) {
-          const r = i % 2 === 0 ? 95 : 22;
-          const a = (i * Math.PI) / 8 - Math.PI / 2;
-          if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        g.closePath();
-        g.fill();
-        g.restore();
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
@@ -1864,8 +2199,6 @@
         g.strokeStyle = '#d9ae7e';
         g.lineWidth = 9;
         g.strokeRect(22, 22, 468, 820);
-        g.lineWidth = 2;
-        g.strokeRect(38, 38, 436, 788);
         g.fillStyle = '#f3dcc0';
         g.font = '600 34px Georgia, serif';
         g.textAlign = 'center';
@@ -2020,7 +2353,7 @@
       }
 
       // =====================================================================
-      // 9. 78 ОБЪЁМНЫХ 3D-КАРТ С РАЗВЁРНУТОЙ НА 180° ТЕКСТУРОЙ ЛИЦЕВОЙ СТОРОНЫ
+      // 9. 78 ОБЪЁМНЫХ 3D-КАРТ
       // =====================================================================
       const CARD_W = 0.56;
       const CARD_H = 0.96;
@@ -2118,6 +2451,7 @@
           mesh,
           faceMat,
           resolvedUrl: '',
+          isReversed: false,
           jitterX,
           jitterZ,
           jitterYRot
@@ -2590,7 +2924,7 @@
       }
 
       // =====================================================================
-      // 12. КОМПАКТНАЯ ВЫДАЧА 3 ИЛИ 6 КАРТ + ПОВОРОТ НА 180° + ПРЯМАЯ УКЛАДКА
+      // 12. ВЫДАЧА 3 ИЛИ 6 КАРТ С УЧЁТОМ ПРЯМОГО И ПЕРЕВЁРНУТОГО ПОЛОЖЕНИЯ
       // =====================================================================
       function getTableSpreadSlots(count) {
         if (count === 6) {
@@ -2618,6 +2952,7 @@
         appState = 'SHUFFLING';
         if (!silent) haptic('light');
         toBotBtnEl.classList.add('hidden-el');
+        drawnCards.forEach((c) => { c.isReversed = false; });
         deckOrder.push(...drawnCards.map((c) => c.id));
         drawnCards = [];
         await animReturnDeckHome();
@@ -2661,7 +2996,10 @@
         appState = 'DEALING';
         drawnCards = [];
         for (let i = 0; i < count; i++) {
-          drawnCards.push(cards[deckOrder.pop()]);
+          const cardObj = cards[deckOrder.pop()];
+          // Случайный шанс выпадения перевёрнутой карты (REVERSED_CARD_CHANCE)
+          cardObj.isReversed = Math.random() < REVERSED_CARD_CHANCE;
+          drawnCards.push(cardObj);
         }
 
         const texturesReadyPromise = Promise.all(drawnCards.map((c) => ensureCardFaceTexture(c)));
@@ -2689,7 +3027,7 @@
         await waitMs(220);
 
         // ===================================================================
-        // ПОДЪЁМ ПЕРЕД КАМЕРОЙ, ПОВОРОТ НА 180° И УКЛАДКА ЛИЦОМ ВВЕРХ
+        // ПОДЪЁМ ПЕРЕД КАМЕРОЙ, ПОВОРОТ НА 180° (С УЧЁТОМ ПЕРЕВЁРНУТОЙ КАРТЫ)
         // ===================================================================
         appState = 'REVEALING';
         haptic('success');
@@ -2721,12 +3059,21 @@
         );
         const revealBackQuat = new THREE.Quaternion().setFromRotationMatrix(rotBackMatrix);
 
-        const rotFaceMatrix = new THREE.Matrix4().makeBasis(
+        // Прямое положение лицом к камере
+        const rotFaceUprightMatrix = new THREE.Matrix4().makeBasis(
           camRight.clone().negate(),
           camForward.clone(),
           camUp.clone().negate()
         );
-        const revealFaceQuat = new THREE.Quaternion().setFromRotationMatrix(rotFaceMatrix);
+        const revealFaceUprightQuat = new THREE.Quaternion().setFromRotationMatrix(rotFaceUprightMatrix);
+
+        // Перевёрнутое положение лицом к камере (разворот на 180° в плоскости карты)
+        const rotFaceReversedMatrix = new THREE.Matrix4().makeBasis(
+          camRight.clone(),
+          camForward.clone(),
+          camUp.clone()
+        );
+        const revealFaceReversedQuat = new THREE.Quaternion().setFromRotationMatrix(rotFaceReversedMatrix);
 
         const dealStarts = drawnCards.map((c) => ({
           pos: c.mesh.position.clone(),
@@ -2758,15 +3105,16 @@
             const c = drawnCards[i];
             const localT = THREE.MathUtils.clamp((raw - i * 0.05) / 0.72, 0, 1);
             const eased = easeInOutCubic(localT);
-            const spin = new THREE.Quaternion().setFromAxisAngle(camUp, Math.PI * eased);
-            c.mesh.quaternion.copy(spin).multiply(revealBackQuat);
+            const targetFaceQ = c.isReversed ? revealFaceReversedQuat : revealFaceUprightQuat;
+            c.mesh.quaternion.slerpQuaternions(revealBackQuat, targetFaceQ, eased);
             c.mesh.position.copy(revealTargets[i]);
           }
         });
 
         for (let i = 0; i < count; i++) {
-          drawnCards[i].mesh.quaternion.copy(revealFaceQuat);
-          drawnCards[i].mesh.position.copy(revealTargets[i]);
+          const c = drawnCards[i];
+          c.mesh.quaternion.copy(c.isReversed ? revealFaceReversedQuat : revealFaceUprightQuat);
+          c.mesh.position.copy(revealTargets[i]);
         }
 
         await waitMs(3000);
@@ -2783,8 +3131,9 @@
             const c = drawnCards[i];
             const col = i % 3;
             const dstPos = tableSlots[i].clone();
+            const yaw = (col - 1) * -0.025 + (c.isReversed ? Math.PI : 0);
             const dstQuat = new THREE.Quaternion().setFromEuler(
-              new THREE.Euler(0, (col - 1) * -0.025, Math.PI)
+              new THREE.Euler(0, yaw, Math.PI)
             );
             c.mesh.position.lerpVectors(downStarts[i].pos, dstPos, t);
             c.mesh.position.y += Math.sin(t * Math.PI) * 0.22;
@@ -2803,6 +3152,7 @@
         const cardsSummary = drawnCards.map((c, idx) => ({
           position: idx + 1,
           name: c.name,
+          isReversed: c.isReversed,
           imageUrl: c.resolvedUrl || ''
         }));
         const draftInterpretation = buildDraftInterpretation(currentQuestion, cardsSummary);
@@ -2820,11 +3170,19 @@
         historyList.unshift(record);
         saveHistory(historyList);
 
+        // Итоговый объект для передачи в Python-бота и нейросеть (учитывает позицию и перевёрнутость)
         window.LAST_TAROT_READING = {
           action: 'tarot_reading_result',
+          user_id: userProfileData.id,
           question: currentQuestion,
           spread_count: count,
-          cards: cardsSummary.map((c) => ({ position: c.position, card: c.name })),
+          reversed_chance_config: REVERSED_CARD_CHANCE,
+          cards: cardsSummary.map((c) => ({
+            position: c.position,
+            card: c.name,
+            is_reversed: c.isReversed,
+            orientation: c.isReversed ? 'перевёрнутая' : 'прямая'
+          })),
           draft_interpretation: draftInterpretation
         };
 
@@ -2872,6 +3230,9 @@
 
           const img = document.createElement('img');
           img.alt = cObj.name;
+          if (cObj.isReversed) {
+            img.classList.add('reversed-img');
+          }
           const candidates = getCardFilenameCandidates(cObj.name);
           let tryIdx = 0;
           img.src = cObj.imageUrl || candidates[0].encodedUrl;
@@ -2885,7 +3246,7 @@
           };
 
           const label = document.createElement('span');
-          label.textContent = cObj.name;
+          label.textContent = cObj.isReversed ? `${cObj.name} (перев.)` : cObj.name;
 
           thumb.appendChild(img);
           thumb.appendChild(label);
@@ -2906,7 +3267,7 @@
         items.forEach((item) => {
           const row = document.createElement('div');
           row.className = 'history-card-item';
-          const namesStr = item.cards.map((c) => c.name).join(' • ');
+          const namesStr = item.cards.map((c) => c.isReversed ? `${c.name} (перев.)` : c.name).join(' • ');
           row.innerHTML = `
             <div class="history-meta">
               <span>${item.date}</span>
@@ -2961,8 +3322,13 @@
       });
 
       // =====================================================================
-      // 15. ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
+      // 15. ПРОВЕРКА СТАРТОВОГО ЭКРАНА (?view=profile) И ЦИКЛ РЕНДЕРА
       // =====================================================================
+      if (urlParams.get('view') === 'profile') {
+        renderProfileUI();
+        showMenuScreen('screen-profile');
+      }
+
       const clock = new THREE.Clock();
 
       function animate() {
