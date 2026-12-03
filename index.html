@@ -7,7 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap');
 
     * {
       box-sizing: border-box;
@@ -25,7 +25,7 @@
       overflow: hidden;
       background-color: #090204;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      color: #ebd3b8;
+      color: #f3dcc0;
       touch-action: none;
     }
 
@@ -44,7 +44,7 @@
       z-index: 0;
       background-color: #0b0205;
       background-image:
-        radial-gradient(ellipse at 50% 24%, rgba(88, 14, 26, 0.22) 0%, rgba(9, 2, 4, 0.72) 78%),
+        radial-gradient(ellipse at 50% 25%, rgba(92, 16, 28, 0.28) 0%, rgba(9, 2, 4, 0.85) 75%),
         url('Фон.png');
       background-size: cover;
       background-position: center bottom;
@@ -52,22 +52,21 @@
       pointer-events: none;
     }
 
-    /* Живое мягкое свечение от свечей по бокам */
     #candle-glow {
       position: absolute;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 4% 55%, rgba(255, 168, 86, 0.14) 0%, transparent 30%),
-        radial-gradient(circle at 96% 63%, rgba(255, 154, 72, 0.13) 0%, transparent 26%);
-      animation: candlePulse 3.2s ease-in-out infinite alternate;
+        radial-gradient(circle at 4% 55%, rgba(255, 168, 86, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 96% 62%, rgba(255, 154, 72, 0.13) 0%, transparent 28%);
+      animation: candlePulse 3.4s ease-in-out infinite alternate;
     }
 
     @keyframes candlePulse {
       0%   { opacity: 0.72; }
       35%  { opacity: 0.96; }
-      68%  { opacity: 0.80; }
+      65%  { opacity: 0.80; }
       100% { opacity: 1.00; }
     }
 
@@ -80,17 +79,90 @@
       display: block;
     }
 
-    /* Минималистичный UI: только подсказка касания колоды и кнопка «Новый расклад» */
-    #ui-layer {
+    /* ==================== ЭКРАН СЦЕНЫ (ПОДСКАЗКА + НИЖНИЕ КНОПКИ) ==================== */
+    #scene-ui {
       position: absolute;
       inset: 0;
       z-index: 3;
       pointer-events: none;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+      padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+
+    .scene-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-chip {
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(18, 4, 8, 0.78);
+      border: 1px solid rgba(218, 172, 122, 0.36);
+      color: #f0d7b8;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+      transition: opacity 0.3s ease, transform 0.2s ease;
+    }
+
+    .mini-chip:active {
+      transform: scale(0.95);
+    }
+
+    .mini-chip.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .active-question-badge {
+      max-width: 92%;
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      background: rgba(18, 4, 8, 0.76);
+      border: 1px solid rgba(214, 166, 118, 0.32);
+      text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .active-question-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .active-question-badge .q-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(218, 172, 122, 0.75);
+    }
+
+    .active-question-badge .q-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f6e2c8;
+      line-height: 1.25;
+      margin-top: 2px;
     }
 
     .bottom-controls {
@@ -102,17 +174,17 @@
     }
 
     #hint-pill {
-      padding: 9px 20px;
+      padding: 10px 22px;
       border-radius: 999px;
-      background: rgba(18, 4, 8, 0.72);
-      border: 1px solid rgba(212, 165, 120, 0.35);
-      color: #efd7b8;
-      font-size: 15px;
-      letter-spacing: 0.06em;
+      background: rgba(18, 4, 8, 0.78);
+      border: 1px solid rgba(218, 172, 122, 0.42);
+      color: #f3dcc0;
+      font-size: 16px;
+      letter-spacing: 0.05em;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
       animation: hintFloat 2.8s ease-in-out infinite;
     }
 
@@ -127,34 +199,625 @@
       50%      { transform: translateY(-4px); }
     }
 
-    #reset-btn {
-      pointer-events: none;
+    .action-row {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .primary-tarot-btn {
+      pointer-events: auto;
       cursor: pointer;
-      padding: 11px 28px;
+      width: 100%;
+      max-width: 320px;
+      padding: 13px 22px;
       border-radius: 999px;
-      border: 1px solid rgba(224, 178, 126, 0.55);
-      background: linear-gradient(180deg, rgba(78, 12, 24, 0.88) 0%, rgba(36, 5, 11, 0.94) 100%);
-      color: #f5dfc4;
+      border: 1px solid rgba(235, 190, 134, 0.72);
+      background: linear-gradient(180deg, rgba(104, 18, 34, 0.94) 0%, rgba(48, 7, 15, 0.97) 100%);
+      color: #f8e5cc;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.8), 0 0 22px rgba(196, 124, 68, 0.25), inset 0 1px 0 rgba(255, 232, 198, 0.3);
+      transition: opacity 0.4s ease, transform 0.3s ease, filter 0.2s ease;
+    }
+
+    .primary-tarot-btn:active {
+      transform: scale(0.97);
+      filter: brightness(1.15);
+    }
+
+    .secondary-tarot-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 9px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(218, 172, 122, 0.42);
+      background: rgba(20, 4, 9, 0.82);
+      color: #e6cbb0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.4s ease, transform 0.3s ease;
+    }
+
+    .secondary-tarot-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hidden-el {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px) scale(0.97) !important;
+    }
+
+    /* ==================== ЗАТЕМНЁННОЕ МЕНЮ ТАРО ==================== */
+    #menu-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: radial-gradient(circle at 50% 30%, rgba(18, 3, 7, 0.78) 0%, rgba(6, 1, 3, 0.92) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      overflow: hidden;
+    }
+
+    #menu-backdrop.closed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .menu-screen {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      animation: fadeSlideIn 0.32s ease forwards;
+    }
+
+    .menu-screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Заголовки меню */
+    .arcana-header {
+      text-align: center;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .arcana-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #d4a372;
+      font-size: 13px;
+      margin-bottom: 6px;
+      opacity: 0.85;
+    }
+
+    .arcana-ornament::before,
+    .arcana-ornament::after {
+      content: "";
+      height: 1px;
+      width: 44px;
+      background: linear-gradient(90deg, transparent, rgba(212, 163, 114, 0.75), transparent);
+    }
+
+    .arcana-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f6e1c6;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9), 0 0 24px rgba(212, 152, 92, 0.25);
+      line-height: 1.15;
+    }
+
+    .arcana-sub {
+      font-size: 15px;
+      font-style: italic;
+      color: rgba(236, 206, 174, 0.78);
+      margin-top: 4px;
+    }
+
+    /* Кнопка Назад в подменю */
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .back-link {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 7, 14, 0.75);
+      border: 1px solid rgba(212, 163, 114, 0.32);
+      color: #e9cfa9;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .back-link:active {
+      transform: scale(0.95);
+    }
+
+    /* Главный экран выбора пути */
+    .home-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .choice-card {
+      cursor: pointer;
+      position: relative;
+      padding: 20px 18px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(44, 8, 17, 0.88) 0%, rgba(18, 3, 7, 0.94) 100%);
+      border: 1px solid rgba(222, 176, 124, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 224, 184, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .choice-card:active {
+      transform: scale(0.98);
+      border-color: rgba(242, 202, 148, 0.85);
+    }
+
+    .choice-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 1px solid rgba(222, 176, 124, 0.42);
+      background: radial-gradient(circle, rgba(110, 20, 38, 0.55) 0%, rgba(22, 4, 8, 0.8) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .choice-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: #ecc99e;
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .choice-info h3 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f7e3c8;
+      margin-bottom: 3px;
+    }
+
+    .choice-info p {
+      font-size: 14px;
+      line-height: 1.3;
+      color: rgba(232, 200, 168, 0.78);
+    }
+
+    .history-entry-btn {
+      cursor: pointer;
+      margin-top: 6px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: rgba(24, 5, 10, 0.8);
+      border: 1px solid rgba(212, 163, 114, 0.34);
+      color: #ebd2b3;
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 16px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 220, 180, 0.22);
-      opacity: 0;
-      transform: translateY(12px) scale(0.96);
-      transition: opacity 0.45s ease, transform 0.45s ease, filter 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
     }
 
-    #reset-btn.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
+    .history-entry-btn:active {
+      transform: scale(0.98);
     }
 
-    #reset-btn:active {
+    /* Сетка квадратных кнопок тем (2 колонки, скролл) */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      touch-action: pan-y;
+      padding-right: 2px;
+      padding-bottom: 12px;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 3px;
+    }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(212, 163, 114, 0.35);
+      border-radius: 4px;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .topic-tile {
+      cursor: pointer;
+      aspect-ratio: 1 / 0.94;
+      padding: 12px 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(40, 7, 15, 0.88) 0%, rgba(16, 3, 6, 0.94) 100%);
+      border: 1px solid rgba(216, 168, 118, 0.38);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 224, 184, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .topic-tile::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 11px;
+      border: 1px solid rgba(216, 168, 118, 0.16);
+      pointer-events: none;
+    }
+
+    .topic-tile:active {
       transform: scale(0.96);
-      filter: brightness(1.15);
+      border-color: rgba(242, 200, 146, 0.82);
+    }
+
+    .topic-tile svg {
+      width: 44px;
+      height: 44px;
+      stroke: #ecc699;
+      fill: none;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 8px rgba(224, 166, 102, 0.25));
+    }
+
+    .topic-tile .topic-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #f5dfc4;
+      letter-spacing: 0.02em;
+    }
+
+    /* Список заготовленных вопросов внутри темы */
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .question-item {
+      cursor: pointer;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(38, 7, 15, 0.88) 0%, rgba(20, 4, 8, 0.94) 100%);
+      border: 1px solid rgba(216, 168, 118, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #f4dec3;
+      line-height: 1.25;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .question-item:active {
+      transform: scale(0.98);
+      border-color: rgba(242, 200, 146, 0.82);
+    }
+
+    .question-item span.arrow {
+      color: #d6a472;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Экран ввода своего вопроса */
+    .custom-q-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .custom-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(16, 3, 7, 0.9);
+      border: 1px solid rgba(218, 172, 122, 0.45);
+      color: #f8e6ce;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.35;
+      resize: none;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: auto;
+    }
+
+    .custom-textarea::placeholder {
+      color: rgba(232, 200, 168, 0.45);
+      font-style: italic;
+    }
+
+    .custom-textarea:focus {
+      border-color: #ecc699;
+      box-shadow: 0 0 18px rgba(218, 164, 102, 0.2);
+    }
+
+    .validation-box {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(112, 18, 32, 0.55);
+      border: 1px solid rgba(235, 152, 124, 0.55);
+      color: #ffd8c4;
+      font-size: 15px;
+      line-height: 1.3;
+      display: none;
+    }
+
+    .validation-box.visible {
+      display: block;
+    }
+
+    .validation-box button {
+      margin-top: 8px;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(235, 190, 134, 0.65);
+      background: rgba(45, 7, 15, 0.9);
+      color: #f7e3c8;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Выбор количества карт (3 или 6) */
+    .spread-cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .spread-option {
+      cursor: pointer;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(46, 8, 18, 0.92) 0%, rgba(16, 3, 7, 0.96) 100%);
+      border: 1px solid rgba(224, 178, 126, 0.48);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .spread-option:active {
+      transform: scale(0.98);
+      border-color: #f3ce9e;
+    }
+
+    .mini-cards-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .mini-cards-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .mini-card-rect {
+      width: 24px;
+      height: 38px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #5e1022 0%, #2b050e 100%);
+      border: 1px solid #dfb482;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.65);
+      position: relative;
+    }
+
+    .mini-card-rect::after {
+      content: "✦";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: rgba(235, 192, 138, 0.85);
+    }
+
+    .spread-option h4 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f7e3c8;
+      letter-spacing: 0.04em;
+    }
+
+    .spread-option .arcana-tag {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #dfb27e;
+    }
+
+    .spread-option p {
+      font-size: 14.5px;
+      color: rgba(234, 202, 170, 0.82);
+      line-height: 1.3;
+    }
+
+    /* ==================== ИСТОРИЯ РАСКЛАДОВ ==================== */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card-item {
+      cursor: pointer;
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: linear-gradient(160deg, rgba(38, 7, 15, 0.9) 0%, rgba(16, 3, 7, 0.95) 100%);
+      border: 1px solid rgba(216, 168, 118, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-card-item:active {
+      transform: scale(0.98);
+    }
+
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(218, 172, 122, 0.75);
+      letter-spacing: 0.05em;
+    }
+
+    .history-q {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f6e2c8;
+      line-height: 1.25;
+    }
+
+    .history-cards-preview {
+      font-size: 13.5px;
+      font-style: italic;
+      color: rgba(232, 200, 168, 0.8);
+    }
+
+    /* Детальный просмотр расклада из истории */
+    .history-detail-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hist-card-thumb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: rgba(20, 4, 8, 0.82);
+      border: 1px solid rgba(216, 168, 118, 0.32);
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    .hist-card-thumb img {
+      width: 100%;
+      aspect-ratio: 1 / 1.72;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #1a060b;
+    }
+
+    .hist-card-thumb span {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      color: #f3dcc0;
+      line-height: 1.15;
+    }
+
+    .detail-block {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(22, 4, 9, 0.86);
+      border: 1px solid rgba(216, 168, 118, 0.3);
+      margin-bottom: 10px;
+    }
+
+    .detail-block .lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #d8a774;
+      margin-bottom: 4px;
+    }
+
+    .detail-block .txt {
+      font-size: 15.5px;
+      line-height: 1.42;
+      color: #f4dec3;
+      white-space: pre-line;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 40px 16px;
+      font-size: 16px;
+      font-style: italic;
+      color: rgba(232, 200, 168, 0.7);
     }
   </style>
 </head>
@@ -164,10 +827,207 @@
     <div id="candle-glow"></div>
     <canvas id="webgl-canvas"></canvas>
 
-    <div id="ui-layer">
+    <!-- UI поверх 3D-стола -->
+    <div id="scene-ui">
+      <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+        <div class="scene-top-bar">
+          <button id="scene-menu-btn" class="mini-chip" type="button">✦ Сменить вопрос</button>
+          <button id="scene-history-btn" class="mini-chip" type="button">📜 История</button>
+        </div>
+        <div id="active-question-badge" class="active-question-badge">
+          <div class="q-label" id="badge-spread-type">Расклад на 3 карты</div>
+          <div class="q-text" id="badge-question-text"></div>
+        </div>
+      </div>
+
       <div class="bottom-controls">
-        <div id="hint-pill">Коснитесь колоды, чтобы перетасовать</div>
-        <button id="reset-btn" type="button">Новый расклад</button>
+        <div id="hint-pill" class="hidden">Коснитесь колоды, чтобы совершить расклад</div>
+        <div class="action-row">
+          <button id="to-bot-btn" class="primary-tarot-btn hidden-el" type="button">✦ Постичь толкование</button>
+          <button id="reset-btn" class="secondary-tarot-btn hidden-el" type="button">Новый расклад</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Затемнённое меню перед раскладом -->
+    <div id="menu-backdrop">
+      <!-- ЭКРАН 1: Главный выбор -->
+      <div id="screen-home" class="menu-screen active">
+        <div class="arcana-header">
+          <div class="arcana-ornament">✦</div>
+          <div class="arcana-title">Выберите путь вопроса</div>
+          <div class="arcana-sub">Настройтесь на голос Арканов перед тасовкой</div>
+        </div>
+
+        <div class="home-center">
+          <div id="btn-open-presets" class="choice-card">
+            <div class="choice-icon">
+              <svg viewBox="0 0 24 24">
+                <rect x="4" y="3" width="11" height="16" rx="2" />
+                <path d="M9 7h11v14H9z" opacity="0.55" />
+                <path d="M9.5 11l1.5-2 1.5 2-1.5 2z" />
+              </svg>
+            </div>
+            <div class="choice-info">
+              <h3>Заготовленные вопросы</h3>
+              <p>10 сакральных сфер жизни и проверенные формулировки для точного ответа</p>
+            </div>
+          </div>
+
+          <div id="btn-open-custom" class="choice-card">
+            <div class="choice-icon">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </div>
+            <div class="choice-info">
+              <h3>Задать свой вопрос</h3>
+              <p>Опишите свою ситуацию своими словами — нейросеть сопоставит её с картами</p>
+            </div>
+          </div>
+
+          <button id="btn-open-history" class="history-entry-btn" type="button">
+            <span>📜</span>
+            <span>История раскладов</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 2: Сетка тем (квадратные кнопки в стиле Таро) -->
+      <div id="screen-topics" class="menu-screen">
+        <div class="nav-row">
+          <button class="back-link" data-back="screen-home" type="button">← Назад</button>
+          <span style="font-size:13px; color:#d4a372; letter-spacing:0.1em; text-transform:uppercase;">Сферы Арканов</span>
+        </div>
+        <div class="arcana-header" style="margin-bottom:10px;">
+          <div class="arcana-title" style="font-size:22px;">Выберите тему</div>
+        </div>
+        <div class="scroll-area">
+          <div id="topics-grid" class="topics-grid"></div>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 3: Список вопросов выбранной темы -->
+      <div id="screen-questions" class="menu-screen">
+        <div class="nav-row">
+          <button class="back-link" data-back="screen-topics" type="button">← К темам</button>
+          <span id="selected-topic-label" style="font-size:13px; color:#d4a372; letter-spacing:0.08em; text-transform:uppercase;"></span>
+        </div>
+        <div class="arcana-header" style="margin-bottom:10px;">
+          <div class="arcana-title" style="font-size:21px;">Выберите вопрос</div>
+        </div>
+        <div class="scroll-area">
+          <div id="questions-list" class="questions-list"></div>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 4: Ввод своего вопроса -->
+      <div id="screen-custom" class="menu-screen">
+        <div class="nav-row">
+          <button class="back-link" data-back="screen-home" type="button">← Назад</button>
+          <span style="font-size:13px; color:#d4a372; letter-spacing:0.1em; text-transform:uppercase;">Личный запрос</span>
+        </div>
+        <div class="arcana-header" style="margin-bottom:10px;">
+          <div class="arcana-title" style="font-size:22px;">Сформулируйте вопрос</div>
+          <div class="arcana-sub">Чем яснее вопрос, тем глубже откровение карт</div>
+        </div>
+
+        <div class="custom-q-box">
+          <textarea
+            id="custom-question-input"
+            class="custom-textarea"
+            placeholder="Например: Как будут развиваться наши отношения с загаданным человеком в ближайшие два месяца?"
+            maxlength="280"
+          ></textarea>
+
+          <div id="custom-validation" class="validation-box">
+            <div id="validation-text"></div>
+            <button id="go-presets-from-error" type="button">Перейти к заготовленным вопросам</button>
+          </div>
+
+          <button id="submit-custom-btn" class="primary-tarot-btn" style="max-width:100%; margin-top:auto;" type="button">
+            Сделать расклад
+          </button>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 5: Выбор количества карт (3 или 6) -->
+      <div id="screen-spread-count" class="menu-screen">
+        <div class="nav-row">
+          <button id="back-from-spread" class="back-link" type="button">← Назад</button>
+          <span style="font-size:13px; color:#d4a372; letter-spacing:0.1em; text-transform:uppercase;">Глубина расклада</span>
+        </div>
+        <div class="arcana-header" style="margin-bottom:8px;">
+          <div class="arcana-title" style="font-size:22px;">Выберите число карт</div>
+          <div id="spread-preview-q" class="arcana-sub" style="font-style:normal; color:#f3dcc0;"></div>
+        </div>
+
+        <div class="spread-cards-grid">
+          <div class="spread-option" data-count="3">
+            <div class="mini-cards-visual">
+              <div class="mini-cards-row">
+                <div class="mini-card-rect"></div>
+                <div class="mini-card-rect"></div>
+                <div class="mini-card-rect"></div>
+              </div>
+            </div>
+            <div class="arcana-tag">Триплет Арканов • Обобщённо</div>
+            <h4>3 карты — Суть ситуации</h4>
+            <p>Быстрый и ясный взгляд: корень вопроса, текущие энергии и ближайший итог.</p>
+          </div>
+
+          <div class="spread-option" data-count="6">
+            <div class="mini-cards-visual">
+              <div class="mini-cards-row">
+                <div class="mini-card-rect"></div>
+                <div class="mini-card-rect"></div>
+                <div class="mini-card-rect"></div>
+              </div>
+              <div class="mini-cards-row">
+                <div class="mini-card-rect"></div>
+                <div class="mini-card-rect"></div>
+                <div class="mini-card-rect"></div>
+              </div>
+            </div>
+            <div class="arcana-tag">Гексаграмма Судьбы • Подробно</div>
+            <h4>6 карт — Глубокий разбор</h4>
+            <p>Два ряда Арканов: скрытые мотивы, препятствия, советы колоды и развёрнутый прогноз.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 6: История раскладов -->
+      <div id="screen-history" class="menu-screen">
+        <div class="nav-row">
+          <button id="back-from-history" class="back-link" type="button">← Назад</button>
+          <span style="font-size:13px; color:#d4a372; letter-spacing:0.1em; text-transform:uppercase;">Хроника Арканов</span>
+        </div>
+        <div class="arcana-header" style="margin-bottom:10px;">
+          <div class="arcana-title" style="font-size:22px;">История раскладов</div>
+        </div>
+        <div class="scroll-area">
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 7: Детали конкретного расклада из истории -->
+      <div id="screen-history-detail" class="menu-screen">
+        <div class="nav-row">
+          <button class="back-link" data-back="screen-history" type="button">← К истории</button>
+          <span id="detail-date-label" style="font-size:12px; color:#d4a372;"></span>
+        </div>
+        <div class="scroll-area">
+          <div id="detail-cards-grid" class="history-detail-cards"></div>
+          <div class="detail-block">
+            <div class="lbl">Ваш вопрос</div>
+            <div id="detail-question-text" class="txt" style="font-weight:700;"></div>
+          </div>
+          <div class="detail-block">
+            <div class="lbl">Толкование Арканов</div>
+            <div id="detail-interpretation-text" class="txt"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -177,7 +1037,7 @@
       'use strict';
 
       // =====================================================================
-      // 1. TELEGRAM MINI APP (FULLSCREEN)
+      // 1. TELEGRAM MINI APP INITIALIZATION
       // =====================================================================
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
@@ -203,32 +1063,421 @@
       }
 
       // =====================================================================
-      // 2. ПОЛНЫЙ СПИСОК 78 КАРТ ТАРО (ЧИСТЫЕ НАЗВАНИЯ БЕЗ НОМЕРОВ АРКАНОВ)
+      // 2. ТЕМЫ И ЗАГОТОВЛЕННЫЕ ВОПРОСЫ С КОНТУРНЫМИ ИКОНКАМИ ТАРО
+      // =====================================================================
+      const TAROT_TOPICS = [
+        {
+          id: 'love',
+          title: 'Любовь и отношения',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M24 39s-13-8.4-13-18.2A7.5 7.5 0 0 1 24 15.4a7.5 7.5 0 0 1 13 5.4C37 30.6 24 39 24 39z"/>
+            <path d="M10 38L38 10M33 9h6v6M13 33l2 2"/>
+          </svg>`,
+          questions: [
+            'Как найти свою любовь?',
+            'Совместимость с партнёром',
+            'Что он/она ко мне чувствует?',
+            'Как вернуть бывшего/бывшую?',
+            'Разбор отношений',
+            'Как пережить расставание?',
+            'Как понять, что меня любят?',
+            'Прогноз личной жизни'
+          ]
+        },
+        {
+          id: 'career',
+          title: 'Карьера и деньги',
+          svg: `<svg viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="15"/>
+            <polygon points="24,13 27,21 35,21 28.5,26 31,34 24,29 17,34 19.5,26 13,21 21,21"/>
+          </svg>`,
+          questions: [
+            'Что меня ждёт в карьере?',
+            'Как увеличить доход?',
+            'Где искать новые возможности?',
+            'Стоит ли менять работу?',
+            'Как найти своё призвание?',
+            'Финансовые перспективы',
+            'Как открыть свой бизнес?',
+            'Что мешает мне зарабатывать больше?'
+          ]
+        },
+        {
+          id: 'health',
+          title: 'Здоровье и энергия',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M24 8v32M19 13h10"/>
+            <path d="M18 19c6 0 12 3 12 6s-12 4-12 7 6 4 12 4"/>
+            <circle cx="24" cy="8" r="2.5"/>
+          </svg>`,
+          questions: [
+            'На что обратить внимание в самочувствии?',
+            'Как избавиться от стресса?',
+            'Как восстановить энергию?',
+            'Что мешает мне полноценно отдыхать?',
+            'Как улучшить режим сна?',
+            'Как начать заботиться о себе?',
+            'Как справиться с тревогой?'
+          ]
+        },
+        {
+          id: 'future',
+          title: 'Будущее и судьба',
+          svg: `<svg viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="16"/>
+            <circle cx="24" cy="24" r="9"/>
+            <path d="M24 4v4M24 40v4M4 24h4M40 24h4M10 10l3 3M35 35l3 3M38 10l-3 3M13 35l-3 3"/>
+          </svg>`,
+          questions: [
+            'Что меня ждёт в ближайший месяц?',
+            'Главные события ближайшего года',
+            'Какие перемены скоро произойдут?',
+            'Какой поворот судьбы меня ожидает?',
+            'Что готовит мне будущее?',
+            'Какие возможности появятся?',
+            'Чего мне стоит опасаться?',
+            'Какой сейчас период моей жизни?'
+          ]
+        },
+        {
+          id: 'self',
+          title: 'Самопознание и личность',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M24 7l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+            <circle cx="24" cy="22" r="3.5"/>
+            <path d="M16 40h16"/>
+          </svg>`,
+          questions: [
+            'В чём моя главная сила?',
+            'Какие у меня скрытые таланты?',
+            'Что мешает моему развитию?',
+            'Какой у меня характер?',
+            'Как раскрыть свой потенциал?',
+            'Какие страхи мной управляют?',
+            'Как стать увереннее в себе?',
+            'Как найти своё предназначение?'
+          ]
+        },
+        {
+          id: 'friends',
+          title: 'Дружба и окружение',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M14 14h20l-2 10a8 8 0 0 1-16 0l-2-10z"/>
+            <path d="M24 32v7M17 39h14"/>
+            <path d="M19 10c1-2 3-2 4 0M25 10c1-2 3-2 4 0"/>
+          </svg>`,
+          questions: [
+            'Кто из моего окружения искренен?',
+            'Кому можно доверять?',
+            'Как меня воспринимают окружающие?',
+            'Стоит ли продолжать общение?',
+            'Кто завидует мне?',
+            'Как найти новых друзей?',
+            'Почему люди отдаляются от меня?'
+          ]
+        },
+        {
+          id: 'family',
+          title: 'Семья и дом',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M8 23L24 10l16 13"/>
+            <path d="M13 20v18h22V20"/>
+            <path d="M24 16v6M21 19h6"/>
+            <rect x="20" y="28" width="8" height="10"/>
+          </svg>`,
+          questions: [
+            'Как улучшить отношения с родителями?',
+            'Что происходит в моей семье?',
+            'Как наладить отношения с близкими?',
+            'Стоит ли переезжать?',
+            'Как создать счастливую семью?',
+            'Что ждёт мою семью в будущем?'
+          ]
+        },
+        {
+          id: 'travel',
+          title: 'Путешествия и перемены',
+          svg: `<svg viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="15"/>
+            <polygon points="24,11 28,24 24,37 20,24"/>
+            <polygon points="11,24 24,20 37,24 24,28" opacity="0.65"/>
+          </svg>`,
+          questions: [
+            'Стоит ли переезжать в другую страну?',
+            'Как сложится моя поездка?',
+            'Где меня ждёт успех?',
+            'Подходит ли мне жизнь за границей?',
+            'Какие перемены принесёт переезд?',
+            'Стоит ли начинать новую жизнь?'
+          ]
+        },
+        {
+          id: 'intuition',
+          title: 'Интуиция и тайны',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M6 24s7-10 18-10 18 10 18 10-7 10-18 10S6 24 6 24z"/>
+            <circle cx="24" cy="24" r="5"/>
+            <path d="M24 7v3M24 38v3"/>
+          </svg>`,
+          questions: [
+            'Что подсказывает мне интуиция?',
+            'Какое послание мне нужно услышать?',
+            'Что скрыто от моего внимания?',
+            'Какую правду мне пора принять?',
+            'Какой урок преподносит мне жизнь?',
+            'Что мне нужно отпустить?',
+            'Какой знак я сейчас игнорирую?'
+          ]
+        },
+        {
+          id: 'luck',
+          title: 'Удача и возможности',
+          svg: `<svg viewBox="0 0 48 48">
+            <path d="M24 6l3.5 11.5L39 21l-11.5 3.5L24 36l-3.5-11.5L9 21l11.5-3.5z"/>
+            <path d="M36 31l1.5 4.5L42 37l-4.5 1.5L36 43l-1.5-4.5L30 37l4.5-1.5z"/>
+            <path d="M13 8l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+          </svg>`,
+          questions: [
+            'В чём мне скоро повезёт?',
+            'Где меня ждёт успех?',
+            'Какой шанс нельзя упустить?',
+            'Благоприятен ли сейчас период для начинаний?',
+            'Что принесёт мне удачу?',
+            'Как привлечь новые возможности?'
+          ]
+        }
+      ];
+
+      // =====================================================================
+      // 3. СОСТОЯНИЕ ВОПРОСА И ИСТОРИИ (LOCALSTORAGE)
+      // =====================================================================
+      const STORAGE_KEY = 'tarot_miniapp_history_v1';
+
+      let currentQuestion = '';
+      let currentSpreadCount = 3; // 3 или 6
+      let lastMenuBeforeSpread = 'screen-home';
+      let lastMenuBeforeHistory = 'screen-home';
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveHistory(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+        } catch (_) {}
+      }
+
+      // Заготовка толкования (пока не подключён Python-бот с нейросетью)
+      function buildDraftInterpretation(question, cardsList) {
+        const names = cardsList.map((c, idx) => `${idx + 1}. «${c.name}»`).join('\n');
+        return (
+          `Ваш вопрос: «${question}»\n\n` +
+          `Выпавшие Арканы (${cardsList.length} шт.):\n${names}\n\n` +
+          `[Заготовка для ИИ-таролога]: Нейросеть сопоставит символизм выпавших карт и их позиции с контекстом вашего запроса, чтобы дать целостный ответ.`
+        );
+      }
+
+      // =====================================================================
+      // 4. УПРАВЛЕНИЕ ЭКРАНАМИ МЕНЮ И ВАЛИДАЦИЕЙ ВОПРОСА
+      // =====================================================================
+      const menuBackdropEl = document.getElementById('menu-backdrop');
+      const hintPillEl = document.getElementById('hint-pill');
+      const resetBtnEl = document.getElementById('reset-btn');
+      const toBotBtnEl = document.getElementById('to-bot-btn');
+      const activeBadgeEl = document.getElementById('active-question-badge');
+      const badgeSpreadTypeEl = document.getElementById('badge-spread-type');
+      const badgeQuestionTextEl = document.getElementById('badge-question-text');
+
+      function showMenuScreen(screenId) {
+        document.querySelectorAll('.menu-screen').forEach((el) => {
+          el.classList.toggle('active', el.id === screenId);
+        });
+      }
+
+      function openMenu(screenId = 'screen-home') {
+        haptic('light');
+        showMenuScreen(screenId);
+        menuBackdropEl.classList.remove('closed');
+      }
+
+      function closeMenuToTable() {
+        menuBackdropEl.classList.add('closed');
+        badgeSpreadTypeEl.textContent = currentSpreadCount === 6
+          ? 'Гексаграмма Судьбы • 6 карт'
+          : 'Триплет Арканов • 3 карты';
+        badgeQuestionTextEl.textContent = currentQuestion;
+        activeBadgeEl.classList.add('visible');
+        hintPillEl.classList.remove('hidden');
+      }
+
+      // Кнопки навигации назад
+      document.querySelectorAll('[data-back]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          haptic('light');
+          showMenuScreen(btn.getAttribute('data-back'));
+        });
+      });
+
+      document.getElementById('btn-open-presets').addEventListener('click', () => {
+        haptic('light');
+        showMenuScreen('screen-topics');
+      });
+
+      document.getElementById('btn-open-custom').addEventListener('click', () => {
+        haptic('light');
+        document.getElementById('custom-validation').classList.remove('visible');
+        showMenuScreen('screen-custom');
+      });
+
+      document.getElementById('btn-open-history').addEventListener('click', () => {
+        haptic('light');
+        lastMenuBeforeHistory = 'screen-home';
+        renderHistoryList();
+        showMenuScreen('screen-history');
+      });
+
+      document.getElementById('back-from-history').addEventListener('click', () => {
+        haptic('light');
+        if (lastMenuBeforeHistory === 'TABLE') {
+          menuBackdropEl.classList.add('closed');
+        } else {
+          showMenuScreen(lastMenuBeforeHistory);
+        }
+      });
+
+      document.getElementById('scene-menu-btn').addEventListener('click', () => {
+        if (appState !== 'IDLE' && appState !== 'DONE') return;
+        openMenu('screen-home');
+      });
+
+      document.getElementById('scene-history-btn').addEventListener('click', () => {
+        if (appState !== 'IDLE' && appState !== 'DONE') return;
+        lastMenuBeforeHistory = 'TABLE';
+        renderHistoryList();
+        openMenu('screen-history');
+      });
+
+      // Рендер 10 квадратных кнопок тем
+      const topicsGridEl = document.getElementById('topics-grid');
+      const questionsListEl = document.getElementById('questions-list');
+      const selectedTopicLabelEl = document.getElementById('selected-topic-label');
+
+      TAROT_TOPICS.forEach((topic) => {
+        const tile = document.createElement('div');
+        tile.className = 'topic-tile';
+        tile.innerHTML = `${topic.svg}<div class="topic-name">${topic.title}</div>`;
+        tile.addEventListener('click', () => {
+          haptic('light');
+          selectedTopicLabelEl.textContent = topic.title;
+          questionsListEl.innerHTML = '';
+          topic.questions.forEach((qText) => {
+            const qBtn = document.createElement('div');
+            qBtn.className = 'question-item';
+            qBtn.innerHTML = `<span>${qText}</span><span class="arrow">›</span>`;
+            qBtn.addEventListener('click', () => {
+              haptic('light');
+              currentQuestion = qText;
+              lastMenuBeforeSpread = 'screen-questions';
+              document.getElementById('spread-preview-q').textContent = `«${currentQuestion}»`;
+              showMenuScreen('screen-spread-count');
+            });
+            questionsListEl.appendChild(qBtn);
+          });
+          showMenuScreen('screen-questions');
+        });
+        topicsGridEl.appendChild(tile);
+      });
+
+      // Валидация своего вопроса
+      const customInputEl = document.getElementById('custom-question-input');
+      const validationBoxEl = document.getElementById('custom-validation');
+      const validationTextEl = document.getElementById('validation-text');
+
+      function validateCustomQuestion(rawText) {
+        const cleaned = rawText.trim().replace(/\s+/g, ' ');
+        if (!cleaned) {
+          return 'Арканам нужен чёткий ориентир. Напишите ваш вопрос подробнее.';
+        }
+        // Считаем осмысленные слова (минимум 2 буквы)
+        const words = cleaned.split(' ').filter((w) => w.replace(/[^а-яА-ЯёЁa-zA-Z]/g, '').length >= 2);
+        if (words.length < 4 || cleaned.length < 16) {
+          return 'Слишком краткий запрос. Если вы хотите задать общий вопрос (например, про любовь или деньги), выберите готовый вариант из заготовленных вопросов или распишите ситуацию подробнее.';
+        }
+        return null;
+      }
+
+      document.getElementById('submit-custom-btn').addEventListener('click', () => {
+        const err = validateCustomQuestion(customInputEl.value);
+        if (err) {
+          haptic('medium');
+          validationTextEl.textContent = err;
+          validationBoxEl.classList.add('visible');
+          return;
+        }
+        haptic('light');
+        validationBoxEl.classList.remove('visible');
+        currentQuestion = customInputEl.value.trim().replace(/\s+/g, ' ');
+        lastMenuBeforeSpread = 'screen-custom';
+        document.getElementById('spread-preview-q').textContent = `«${currentQuestion}»`;
+        showMenuScreen('screen-spread-count');
+      });
+
+      document.getElementById('go-presets-from-error').addEventListener('click', () => {
+        haptic('light');
+        validationBoxEl.classList.remove('visible');
+        showMenuScreen('screen-topics');
+      });
+
+      document.getElementById('back-from-spread').addEventListener('click', () => {
+        haptic('light');
+        showMenuScreen(lastMenuBeforeSpread);
+      });
+
+      // Выбор 3 или 6 карт -> переход к столу и колоде
+      document.querySelectorAll('.spread-option').forEach((opt) => {
+        opt.addEventListener('click', async () => {
+          haptic('medium');
+          currentSpreadCount = parseInt(opt.getAttribute('data-count'), 10) || 3;
+          if (appState === 'DONE') {
+            await resetReading(true);
+          }
+          closeMenuToTable();
+        });
+      });
+
+      // =====================================================================
+      // 5. ПОЛНЫЙ СПИСОК 78 КАРТ ТАРО (ИМЕНА ФАЙЛОВ БЕЗ .png)
       // =====================================================================
       const TAROT_CARDS = [
         // Старшие арканы (22)
-        'Дурак',
-        'Маг',
-        'Жрица',
-        'Императрица',
-        'Император',
-        'Жрец',
-        'Влюбленные',
-        'Колесница',
-        'Сила',
-        'Отшельник',
-        'Колесо фортуны',
-        'Справедливость',
-        'Повешенный',
-        'Смерть',
-        'Умеренность',
-        'Дьявол',
-        'Башня',
-        'Звезда',
-        'Луна',
-        'Солнце',
-        'Страшный суд',
-        'Мир',
+        '0-22 аркан - Дурак',
+        '1 аркан - Маг',
+        '2 аркан - Жрица',
+        '3 аркан - Императрица',
+        '4 аркан - Император',
+        '5 аркан - Жрец',
+        '6 аркан - Влюбленные',
+        '7 аркан - Колесница',
+        '8 аркан - Сила',
+        '9 аркан - Отшельник',
+        '10 аркан - Колесо фортуны',
+        '11 аркан - Справедливость',
+        '12 аркан - Повешенный',
+        '13 аркан - Смерть',
+        '14 аркан - Умеренность',
+        '15 аркан - Дьявол',
+        '16 аркан - Башня',
+        '17 аркан - Звезда',
+        '18 аркан - Луна',
+        '19 аркан - Солнце',
+        '20 аркан - Страшный суд',
+        '21 аркан - Мир',
         // Мечи (14)
         'Туз мечей', 'Двойка мечей', 'Тройка мечей', 'Четверка мечей',
         'Пятерка мечей', 'Шестерка мечей', 'Семерка мечей', 'Восьмерка мечей',
@@ -254,7 +1503,7 @@
       const CARD_BACK_FILE = 'Обратная сторона.png';
 
       // =====================================================================
-      // 3. THREE.JS СЦЕНА, КАМЕРА И МЯГКОЕ МАТОВОЕ ОСВЕЩЕНИЕ БЕЗ БЛИКОВ
+      // 6. THREE.JS СЦЕНА, КАМЕРА И ОСВЕЩЕНИЕ (ИЗ index_2.html)
       // =====================================================================
       const canvas = document.getElementById('webgl-canvas');
       const renderer = new THREE.WebGLRenderer({
@@ -267,13 +1516,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.04;
+      renderer.toneMappingExposure = 1.08;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
+      const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 60);
 
       function updateCameraForViewport() {
         const w = window.innerWidth;
@@ -282,13 +1531,13 @@
         camera.aspect = aspect;
 
         if (aspect < 0.72) {
-          camera.fov = 34;
-          camera.position.set(0, 2.08, 7.55);
-          camera.lookAt(0, 1.44, 0.0);
+          camera.fov = 42;
+          camera.position.set(0, 3.35, 6.25);
+          camera.lookAt(0, 1.05, 0.25);
         } else {
-          camera.fov = 34;
-          camera.position.set(0, 2.25, 7.65);
-          camera.lookAt(0, 1.32, 0.0);
+          camera.fov = 38;
+          camera.position.set(0, 3.55, 6.65);
+          camera.lookAt(0, 0.95, 0.2);
         }
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -296,45 +1545,42 @@
       updateCameraForViewport();
       window.addEventListener('resize', updateCameraForViewport);
 
-      // Равномерный мягкий свет (без пересветов и зеркальных бликов на картах)
-      const baseAmbientIntensity = 1.18;
-      const ambientLight = new THREE.AmbientLight(0x52212c, baseAmbientIntensity);
+      const ambientLight = new THREE.AmbientLight(0x3a131c, 0.85);
       scene.add(ambientLight);
 
-      const hemiLight = new THREE.HemisphereLight(0x883546, 0x1b050a, 0.85);
+      const hemiLight = new THREE.HemisphereLight(0x6b2232, 0x120306, 0.75);
       scene.add(hemiLight);
 
-      const leftCandleLight = new THREE.PointLight(0xffa458, 3.8, 15, 1.45);
-      leftCandleLight.position.set(-2.95, 1.78, -0.45);
+      const leftCandleLight = new THREE.PointLight(0xff9b48, 4.4, 15, 1.55);
+      leftCandleLight.position.set(-3.35, 1.85, -0.45);
       leftCandleLight.castShadow = true;
       leftCandleLight.shadow.mapSize.set(1024, 1024);
       leftCandleLight.shadow.bias = -0.0005;
       scene.add(leftCandleLight);
 
-      const rightCandleLight = new THREE.PointLight(0xff984a, 3.2, 14, 1.5);
-      rightCandleLight.position.set(3.05, 1.32, -0.25);
+      const rightCandleLight = new THREE.PointLight(0xff8e3c, 3.6, 14, 1.6);
+      rightCandleLight.position.set(3.45, 1.35, -0.2);
       scene.add(rightCandleLight);
 
-      const moonRimLight = new THREE.DirectionalLight(0xe4c6aa, 0.52);
-      moonRimLight.position.set(-0.4, 5.2, -2.4);
+      const moonRimLight = new THREE.DirectionalLight(0xd9a684, 0.65);
+      moonRimLight.position.set(-0.6, 5.8, -2.6);
       moonRimLight.castShadow = true;
       moonRimLight.shadow.mapSize.set(1024, 1024);
       moonRimLight.shadow.camera.near = 1;
       moonRimLight.shadow.camera.far = 14;
-      moonRimLight.shadow.camera.left = -3.2;
-      moonRimLight.shadow.camera.right = 3.2;
-      moonRimLight.shadow.camera.top = 3.2;
-      moonRimLight.shadow.camera.bottom = -3.2;
+      moonRimLight.shadow.camera.left = -4;
+      moonRimLight.shadow.camera.right = 4;
+      moonRimLight.shadow.camera.top = 4;
+      moonRimLight.shadow.camera.bottom = -4;
       moonRimLight.shadow.bias = -0.0006;
       scene.add(moonRimLight);
 
-      // Очень деликатная фронтальная подсветка для читаемости матовых карт при показе
-      const revealFillLight = new THREE.DirectionalLight(0xfff4e6, 0.0);
-      revealFillLight.position.set(0, 2.2, 8.2);
-      scene.add(revealFillLight);
+      const revealSpot = new THREE.PointLight(0xffe1be, 0.0, 9, 1.4);
+      revealSpot.position.set(0, 2.7, 4.7);
+      scene.add(revealSpot);
 
       // =====================================================================
-      // 4. ПРОЦЕДУРНАЯ ТЕКСТУРА БАРХАТНОЙ СКАТЕРТИ (ОСВЕТЛЁННЫЕ КРАЯ)
+      // 7. 3D-СТОЛ С БАРХАТНОЙ СКАТЕРТЬЮ
       // =====================================================================
       function createVelvetTableTextures() {
         const size = 1024;
@@ -351,26 +1597,24 @@
         const cx = size / 2;
         const cy = size / 2;
 
-        // Осветлённый к краям бордовый бархат (без провала в чёрный)
         const baseGrad = ctx.createRadialGradient(cx, cy * 0.96, size * 0.05, cx, cy, size * 0.52);
-        baseGrad.addColorStop(0.0, '#6a0e1d');
-        baseGrad.addColorStop(0.48, '#530b17');
-        baseGrad.addColorStop(0.80, '#3c0711');
-        baseGrad.addColorStop(1.0, '#2b050c');
+        baseGrad.addColorStop(0.0, '#620b18');
+        baseGrad.addColorStop(0.45, '#460711');
+        baseGrad.addColorStop(0.78, '#280308');
+        baseGrad.addColorStop(1.0, '#120104');
         ctx.fillStyle = baseGrad;
         ctx.fillRect(0, 0, size, size);
 
         bctx.fillStyle = '#707070';
         bctx.fillRect(0, 0, size, size);
 
-        // Текстура мятого бархата
         for (let i = 0; i < 420; i++) {
           const x = Math.random() * size;
           const y = Math.random() * size;
           const r = 18 + Math.random() * 72;
-          const bright = Math.random() > 0.42;
+          const bright = Math.random() > 0.45;
           const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, bright ? 'rgba(148, 24, 42, 0.09)' : 'rgba(16, 2, 5, 0.09)');
+          g.addColorStop(0, bright ? 'rgba(130, 18, 34, 0.085)' : 'rgba(10, 0, 2, 0.11)');
           g.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = g;
           ctx.beginPath();
@@ -386,10 +1630,10 @@
           bctx.fill();
         }
 
-        for (let i = 0; i < 8000; i++) {
+        for (let i = 0; i < 9000; i++) {
           const x = Math.random() * size;
           const y = Math.random() * size;
-          ctx.fillStyle = Math.random() > 0.48 ? 'rgba(175, 52, 66, 0.055)' : 'rgba(0, 0, 0, 0.07)';
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(165, 45, 58, 0.055)' : 'rgba(0, 0, 0, 0.09)';
           ctx.fillRect(x, y, 2, 2);
         }
 
@@ -419,16 +1663,16 @@
           targetCtx.beginPath();
           targetCtx.arc(0, 0, radius, 0, Math.PI * 2);
           targetCtx.fill();
-          targetCtx.fillStyle = '#420813';
+          targetCtx.fillStyle = '#33050c';
           targetCtx.beginPath();
           targetCtx.arc(radius * 0.36, 0, radius * 0.84, 0, Math.PI * 2);
           targetCtx.fill();
           targetCtx.restore();
         }
 
-        const goldMain = 'rgba(212, 160, 126, 0.82)';
-        const goldSoft = 'rgba(202, 148, 114, 0.56)';
-        const goldBright = 'rgba(232, 184, 146, 0.90)';
+        const goldMain = 'rgba(206, 152, 118, 0.78)';
+        const goldSoft = 'rgba(196, 140, 108, 0.50)';
+        const goldBright = 'rgba(225, 176, 138, 0.88)';
 
         ctx.strokeStyle = goldSoft;
         ctx.lineWidth = 3;
@@ -491,57 +1735,52 @@
           drawStar(ctx, cx + ox * size, cy + oy * size, sr * size, sr * size * 0.24, 4, goldMain);
         });
 
-        // Очень лёгкое смягчение самого края (вместо сильного затемнения)
-        const edgeFade = ctx.createRadialGradient(cx, cy, size * 0.36, cx, cy, size * 0.5);
+        const edgeFade = ctx.createRadialGradient(cx, cy, size * 0.32, cx, cy, size * 0.5);
         edgeFade.addColorStop(0, 'rgba(0,0,0,0)');
-        edgeFade.addColorStop(1, 'rgba(18, 3, 6, 0.18)');
+        edgeFade.addColorStop(1, 'rgba(8, 1, 3, 0.55)');
         ctx.fillStyle = edgeFade;
         ctx.fillRect(0, 0, size, size);
 
         const diffuseTex = new THREE.CanvasTexture(diffCanvas);
         diffuseTex.colorSpace = THREE.SRGBColorSpace;
         diffuseTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
         const bumpTex = new THREE.CanvasTexture(bumpCanvas);
         return { diffuseTex, bumpTex };
       }
 
-      // =====================================================================
-      // 5. 3D-СТОЛ
-      // =====================================================================
       const TABLE_Y = 0.0;
-      const TABLE_RADIUS = 2.42;
-      const TABLE_Z_OFFSET = -0.32;
+      const TABLE_RADIUS = 3.85;
       const { diffuseTex, bumpTex } = createVelvetTableTextures();
 
       const tableGroup = new THREE.Group();
-      tableGroup.position.set(0, TABLE_Y, TABLE_Z_OFFSET);
       scene.add(tableGroup);
 
-      const tableTopGeo = new THREE.CylinderGeometry(TABLE_RADIUS, TABLE_RADIUS * 1.01, 0.12, 72, 1, false);
+      const tableTopGeo = new THREE.CylinderGeometry(TABLE_RADIUS, TABLE_RADIUS * 1.01, 0.14, 72, 1, false);
       const tableTopMat = new THREE.MeshStandardMaterial({
         map: diffuseTex,
         bumpMap: bumpTex,
-        bumpScale: 0.024,
-        roughness: 0.88,
-        metalness: 0.04
+        bumpScale: 0.025,
+        roughness: 0.84,
+        metalness: 0.08
       });
       const tableTopMesh = new THREE.Mesh(tableTopGeo, tableTopMat);
-      tableTopMesh.position.y = -0.06;
+      tableTopMesh.position.y = TABLE_Y - 0.07;
       tableTopMesh.receiveShadow = true;
       tableGroup.add(tableTopMesh);
 
-      const skirtGeo = new THREE.CylinderGeometry(TABLE_RADIUS * 1.005, TABLE_RADIUS * 1.12, 2.1, 96, 12, true);
+      const skirtGeo = new THREE.CylinderGeometry(TABLE_RADIUS * 1.005, TABLE_RADIUS * 1.14, 2.35, 96, 12, true);
       const posAttr = skirtGeo.attributes.position;
       for (let i = 0; i < posAttr.count; i++) {
         const x = posAttr.getX(i);
         const y = posAttr.getY(i);
         const z = posAttr.getZ(i);
         const angle = Math.atan2(z, x);
-        const depthFactor = THREE.MathUtils.clamp((1.05 - y) / 2.1, 0, 1);
+        const depthFactor = THREE.MathUtils.clamp((1.175 - y) / 2.35, 0, 1);
         const fold =
-          Math.sin(angle * 18) * 0.055 +
-          Math.sin(angle * 31 + 1.1) * 0.026 +
-          Math.cos(angle * 9) * 0.032;
+          Math.sin(angle * 18) * 0.065 +
+          Math.sin(angle * 31 + 1.1) * 0.03 +
+          Math.cos(angle * 9) * 0.04;
         const r = Math.hypot(x, z) + fold * depthFactor;
         posAttr.setX(i, Math.cos(angle) * r);
         posAttr.setZ(i, Math.sin(angle) * r);
@@ -549,19 +1788,19 @@
       skirtGeo.computeVertexNormals();
 
       const skirtMat = new THREE.MeshStandardMaterial({
-        color: 0x480914,
+        color: 0x38050d,
         bumpMap: bumpTex,
-        bumpScale: 0.032,
-        roughness: 0.90,
-        metalness: 0.02
+        bumpScale: 0.035,
+        roughness: 0.88,
+        metalness: 0.04
       });
       const skirtMesh = new THREE.Mesh(skirtGeo, skirtMat);
-      skirtMesh.position.y = -1.11;
+      skirtMesh.position.y = TABLE_Y - 1.24;
       skirtMesh.receiveShadow = true;
       tableGroup.add(skirtMesh);
 
       // =====================================================================
-      // 6. УМНАЯ ЗАГРУЗКА ВСЕХ 78 ЛИЦЕВЫХ PNG + РУБАШКИ (МАТОВЫЕ МАТЕРИАЛЫ)
+      // 8. ПОЛНАЯ ЗАГРУЗКА ВСЕХ 78 ЛИЦЕВЫХ PNG + РУБАШКИ БЕЗ ЗАВИСАНИЙ
       // =====================================================================
       const texLoader = new THREE.TextureLoader();
 
@@ -581,6 +1820,24 @@
         g.strokeRect(24, 24, 464, 816);
         g.lineWidth = 2.5;
         g.strokeRect(38, 38, 436, 788);
+        g.save();
+        g.translate(256, 432);
+        g.strokeStyle = 'rgba(218, 170, 120, 0.85)';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(0, 0, 130, 0, Math.PI * 2);
+        g.stroke();
+        g.fillStyle = '#e0b484';
+        g.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const r = i % 2 === 0 ? 95 : 22;
+          const a = (i * Math.PI) / 8 - Math.PI / 2;
+          if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        g.closePath();
+        g.fill();
+        g.restore();
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
@@ -592,28 +1849,42 @@
         c.height = 864;
         const g = c.getContext('2d');
         const bg = g.createLinearGradient(0, 0, 0, 864);
-        bg.addColorStop(0, '#240d15');
-        bg.addColorStop(0.5, '#33121c');
-        bg.addColorStop(1, '#18080d');
+        bg.addColorStop(0, '#1c0b12');
+        bg.addColorStop(0.5, '#2c1118');
+        bg.addColorStop(1, '#12060a');
         g.fillStyle = bg;
         g.fillRect(0, 0, 512, 864);
         g.strokeStyle = '#d9ae7e';
         g.lineWidth = 9;
         g.strokeRect(22, 22, 468, 820);
+        g.lineWidth = 2;
+        g.strokeRect(38, 38, 436, 788);
         g.fillStyle = '#f3dcc0';
-        g.font = '600 36px Georgia, serif';
+        g.font = '600 34px Georgia, serif';
         g.textAlign = 'center';
-        g.fillText(cardName, 256, 440);
+        const words = cardName.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (g.measureText(test).width > 380) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        lines.forEach((ln, idx) => g.fillText(ln, 256, 430 + idx * 44));
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
       }
 
-      // Полностью матовая рубашка (без бликов)
       const backMaterial = new THREE.MeshStandardMaterial({
         map: createFallbackBackTexture(),
-        roughness: 0.92,
-        metalness: 0.0
+        roughness: 0.46,
+        metalness: 0.14
       });
 
       texLoader.load(
@@ -628,102 +1899,148 @@
         () => {}
       );
 
-      // Генерируем возможные варианты имени файла (на случай е/ё или разного регистра)
-      function buildFilenameCandidates(cardName) {
-        const list = [];
-        const add = (n) => {
-          const url = encodeURI(n + '.png');
-          if (!list.includes(url)) list.push(url);
+      // Строим все возможные варианты имени файла в корневой папке,
+      // чтобы подхватить файл независимо от номера аркана, «ё/е», двойного пробела или регистра
+      function getCardFilenameCandidates(cardName) {
+        const variants = [];
+        const pushName = (rawName) => {
+          const encoded = encodeURI(rawName + '.png');
+          if (!variants.includes(encoded)) variants.push(encoded);
         };
 
-        add(cardName);
+        // 1. Точное имя из списка (например: "0-22 аркан - Дурак", "8 аркан - Сила", "Туз мечей")
+        pushName(cardName);
 
-        // Вариант с ё (Влюблённые, Четвёрка, Пятёрка, Шестёрка, Семёрка, Восьмёрка)
-        const yoMap = {
-          'Влюбленные': 'Влюблённые',
-          'Четверка': 'Четвёрка',
-          'Пятерка': 'Пятёрка',
-          'Шестерка': 'Шестёрка',
-          'Семерка': 'Семёрка',
-          'Восьмерка': 'Восьмёрка'
-        };
-        let withYo = cardName;
-        for (const [k, v] of Object.entries(yoMap)) {
-          if (withYo.includes(k)) withYo = withYo.replace(k, v);
+        // 2. Двойной пробел в "8 аркан -  Сила" (как в вашем исходном тексте)
+        if (cardName === '8 аркан - Сила') {
+          pushName('8 аркан -  Сила');
         }
-        if (withYo !== cardName) add(withYo);
 
-        // Вариант со строчной буквы
-        add(cardName.toLowerCase());
-        if (withYo !== cardName) add(withYo.toLowerCase());
+        // 3. Без номера аркана ("Дурак", "Маг", "Сила" и т.д.)
+        const stripped = cardName.replace(/^[0-9-]+\s*аркан\s*-\s*/i, '').trim();
+        if (stripped !== cardName) {
+          pushName(stripped);
+        }
 
-        // Вариант с заглавными словами (например «Колесо Фортуны», «Страшный Суд»)
-        const titleCase = cardName.replace(/(^|\s)\S/g, (s) => s.toUpperCase());
-        if (titleCase !== cardName) add(titleCase);
-
-        return list;
-      }
-
-      function loadCardTextureIntoMaterial(cardObj) {
-        if (cardObj.texturePromise) return cardObj.texturePromise;
-
-        cardObj.texturePromise = new Promise((resolve) => {
-          const candidates = buildFilenameCandidates(cardObj.name);
-
-          function tryIdx(i) {
-            if (i >= candidates.length) {
-              console.warn('Не найден PNG для карты:', cardObj.name);
-              const fb = createFallbackFaceTexture(cardObj.name);
-              cardObj.faceMaterial.map = fb;
-              cardObj.faceMaterial.needsUpdate = true;
-              cardObj.textureLoaded = true;
-              resolve(fb);
-              return;
-            }
-            texLoader.load(
-              candidates[i],
-              (tex) => {
-                tex.colorSpace = THREE.SRGBColorSpace;
-                tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-                cardObj.faceMaterial.map = tex;
-                cardObj.faceMaterial.needsUpdate = true;
-                cardObj.textureLoaded = true;
-                resolve(tex);
-              },
-              undefined,
-              () => tryIdx(i + 1)
-            );
-          }
-          tryIdx(0);
+        // 4. Варианты с буквой "ё" (Влюблённые, Четвёрка, Пятёрка, Шестёрка, Семёрка, Восьмёрка)
+        const yoReplacers = [
+          ['Влюбленные', 'Влюблённые'],
+          ['Четверка', 'Четвёрка'],
+          ['Пятерка', 'Пятёрка'],
+          ['Шестерка', 'Шестёрка'],
+          ['Семерка', 'Семёрка'],
+          ['Восьмерка', 'Восьмёрка']
+        ];
+        [cardName, stripped].forEach((base) => {
+          let modified = base;
+          yoReplacers.forEach(([a, b]) => {
+            if (modified.includes(a)) modified = modified.replace(a, b);
+          });
+          if (modified !== base) pushName(modified);
         });
 
-        return cardObj.texturePromise;
+        // 5. Вариант в нижнем регистре и с заглавными словами
+        pushName(cardName.toLowerCase());
+        if (stripped !== cardName) pushName(stripped.toLowerCase());
+
+        return variants;
+      }
+
+      const faceTextureCache = new Map();
+      const faceLoadPromises = new Map();
+
+      // Быстрая загрузка с таймаутом 1.8 сек, чтобы никогда не зависать на 10 секунд
+      function loadImageWithTimeout(url, timeoutMs = 1800) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              reject(new Error('timeout'));
+            }
+          }, timeoutMs);
+
+          texLoader.load(
+            url,
+            (tex) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+              resolve(tex);
+            },
+            undefined,
+            (err) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              reject(err || new Error('load error'));
+            }
+          );
+        });
+      }
+
+      function ensureCardFaceTexture(cardObj) {
+        if (faceTextureCache.has(cardObj.name)) {
+          const cached = faceTextureCache.get(cardObj.name);
+          cardObj.faceMat.map = cached.tex;
+          cardObj.faceMat.needsUpdate = true;
+          cardObj.resolvedUrl = cached.url;
+          return Promise.resolve(cached);
+        }
+
+        if (faceLoadPromises.has(cardObj.name)) {
+          return faceLoadPromises.get(cardObj.name);
+        }
+
+        const p = (async () => {
+          const candidates = getCardFilenameCandidates(cardObj.name);
+          for (const url of candidates) {
+            try {
+              const tex = await loadImageWithTimeout(url, 1800);
+              faceTextureCache.set(cardObj.name, { tex, url, isFallback: false });
+              cardObj.faceMat.map = tex;
+              cardObj.faceMat.needsUpdate = true;
+              cardObj.resolvedUrl = url;
+              return { tex, url, isFallback: false };
+            } catch (_) {
+              // Пробуем следующий вариант имени
+            }
+          }
+
+          const fb = createFallbackFaceTexture(cardObj.name);
+          const fallbackUrl = '';
+          faceTextureCache.set(cardObj.name, { tex: fb, url: fallbackUrl, isFallback: true });
+          cardObj.faceMat.map = fb;
+          cardObj.faceMat.needsUpdate = true;
+          cardObj.resolvedUrl = fallbackUrl;
+          return { tex: fb, url: fallbackUrl, isFallback: true };
+        })();
+
+        faceLoadPromises.set(cardObj.name, p);
+        return p;
       }
 
       // =====================================================================
-      // 7. 78 ОБЪЁМНЫХ 3D-КАРТ С ЗАКРУГЛЁННЫМИ УГОЛКАМИ И РЕАЛЬНОЙ ВЫСОТОЙ КОЛОДЫ
+      // 9. 78 ОБЪЁМНЫХ 3D-КАРТ С ЛЁГКИМ СКРУГЛЕНИЕМ УГЛОВ (ИЗ index_2.html)
       // =====================================================================
-      const CARD_W = 0.50;
-      const CARD_H = 0.86;
-      const CARD_CORNER_RADIUS = 0.044; // Аккуратные закруглённые уголки карт Таро
-      const CARD_THICKNESS = 0.0058;    // Высота колоды из 78 карт ≈ 0.48 (в ~2 раза компактнее, «полтора из трёх»)
-      const CARD_STEP = CARD_THICKNESS * 1.05;
-      const DECK_HOME = new THREE.Vector3(0, TABLE_Y, -1.18);
+      const CARD_W = 0.72;
+      const CARD_H = 1.22;
+      const CARD_THICKNESS = 0.0082;
+      const CARD_CORNER_RADIUS = 0.022; // Совсем лёгкое, аккуратное скругление углов
+      const DECK_HOME = new THREE.Vector3(0, TABLE_Y, -1.32);
 
-      // Генератор 3D-геометрии карты с закруглёнными уголками и физически правильными UV:
-      // - Верхняя грань (+Y = рубашка): верх картинки на -Z, право на +X
-      // - Нижняя грань (-Y = лицо): верх картинки на -Z, право на -X (при перевороте вокруг вертикали встаёт идеально ровно!)
-      function createRoundedCardGeometry(width, thickness, height, radius, segX, segZ) {
-        const geo = new THREE.BoxGeometry(width, thickness, height, segX, 1, segZ);
+      // Создаём BoxGeometry с лёгким закруглением 4 углов (сохраняя 100% структуру граней index_2.html)
+      function createSlightlyRoundedBoxGeometry(width, thickness, height, radius) {
+        const geo = new THREE.BoxGeometry(width, thickness, height, 10, 1, 14);
         const pos = geo.attributes.position;
-        const uv = geo.attributes.uv;
         const hw = width * 0.5;
         const hh = height * 0.5;
-        const r = Math.min(radius, hw * 0.45, hh * 0.45);
+        const r = Math.min(radius, hw * 0.35, hh * 0.35);
         const iw = hw - r;
         const ih = hh - r;
 
-        // 1. Закругляем 4 уголка в плоскости XZ (гладкое отображение квадрата угла в четверть круга)
         for (let i = 0; i < pos.count; i++) {
           let x = pos.getX(i);
           let z = pos.getZ(i);
@@ -743,52 +2060,17 @@
             }
           }
         }
-
-        // 2. Пересчитываем чистые UV для верхней (+Y, group 2) и нижней (-Y, group 3) граней
-        //    чтобы изображение карты не искажалось на закруглённых углах и не переворачивалось
-        const index = geo.index;
-        const topGroup = geo.groups[2];    // +Y (рубашка)
-        const bottomGroup = geo.groups[3]; // -Y (лицевая сторона)
-
-        const topVerts = new Set();
-        for (let i = topGroup.start; i < topGroup.start + topGroup.count; i++) {
-          topVerts.add(index ? index.getX(i) : i);
-        }
-        topVerts.forEach((vi) => {
-          const x = pos.getX(vi);
-          const z = pos.getZ(vi);
-          const u = (x + hw) / width;         // -hw -> 0 (лево), +hw -> 1 (право)
-          const v = 1.0 - (z + hh) / height;  // -hh -> 1 (верх), +hh -> 0 (низ)
-          uv.setXY(vi, u, v);
-        });
-
-        const bottomVerts = new Set();
-        for (let i = bottomGroup.start; i < bottomGroup.start + bottomGroup.count; i++) {
-          bottomVerts.add(index ? index.getX(i) : i);
-        }
-        bottomVerts.forEach((vi) => {
-          const x = pos.getX(vi);
-          const z = pos.getZ(vi);
-          const u = 1.0 - (x + hw) / width;   // +hw -> 0 (лево лица), -hw -> 1 (право лица)
-          const v = 1.0 - (z + hh) / height;  // -hh -> 1 (верх лица), +hh -> 0 (низ лица)
-          uv.setXY(vi, u, v);
-        });
-
         pos.needsUpdate = true;
-        uv.needsUpdate = true;
         geo.computeVertexNormals();
         return geo;
       }
 
-      // Подразделённая скруглённая сетка для плавного 3D-изгиба
-      const baseCardGeo = createRoundedCardGeometry(CARD_W, CARD_THICKNESS, CARD_H, CARD_CORNER_RADIUS, 10, 14);
-      const basePosArray = new Float32Array(baseCardGeo.attributes.position.array);
+      const cardGeometry = createSlightlyRoundedBoxGeometry(CARD_W, CARD_THICKNESS, CARD_H, CARD_CORNER_RADIUS);
 
-      // Матовый золотисто-бумажный торец
       const edgeMaterial = new THREE.MeshStandardMaterial({
-        color: 0xc9a578,
-        roughness: 0.86,
-        metalness: 0.04
+        color: 0xc9a374,
+        roughness: 0.55,
+        metalness: 0.25
       });
 
       const cards = [];
@@ -798,41 +2080,40 @@
       let deckOrder = [];
 
       for (let i = 0; i < TAROT_CARDS.length; i++) {
-        const geo = baseCardGeo.clone();
-
-        // Индивидуальный полностью МАТОВЫЙ материал лицевой стороны для каждой из 78 карт
-        const faceMaterial = new THREE.MeshStandardMaterial({
+        // Индивидуальный материал лицевой стороны сразу у каждой из 78 карт
+        const faceMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
-          roughness: 0.94,
-          metalness: 0.0
+          roughness: 0.44,
+          metalness: 0.06
         });
 
+        // Грани BoxGeometry: [right, left, top (+Y = рубашка), bottom (-Y = лицо), front, back]
         const materials = [
           edgeMaterial,
           edgeMaterial,
           backMaterial,
-          faceMaterial,
+          faceMat,
           edgeMaterial,
           edgeMaterial
         ];
 
-        const mesh = new THREE.Mesh(geo, materials);
+        const mesh = new THREE.Mesh(cardGeometry, materials);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
+
+        const jitterX = (Math.random() - 0.5) * 0.012;
+        const jitterZ = (Math.random() - 0.5) * 0.012;
+        const jitterYRot = (Math.random() - 0.5) * 0.028;
 
         const cardObj = {
           id: i,
           name: TAROT_CARDS[i],
           mesh,
-          geo,
-          faceMaterial,
-          textureLoaded: false,
-          texturePromise: null,
-          bendX: 0,
-          bendZ: 0,
-          jitterX: (Math.random() - 0.5) * 0.007,
-          jitterZ: (Math.random() - 0.5) * 0.007,
-          jitterYRot: (Math.random() - 0.5) * 0.02
+          faceMat,
+          resolvedUrl: '',
+          jitterX,
+          jitterZ,
+          jitterYRot
         };
 
         cards.push(cardObj);
@@ -840,72 +2121,33 @@
         deckGroup.add(mesh);
       }
 
-      function setCardBend(cardObj, bendX, bendZ) {
-        if (Math.abs(cardObj.bendX - bendX) < 0.0004 && Math.abs(cardObj.bendZ - bendZ) < 0.0004) {
-          return;
-        }
-        cardObj.bendX = bendX;
-        cardObj.bendZ = bendZ;
-
-        const pos = cardObj.geo.attributes.position;
-        const arr = pos.array;
-        const halfW = CARD_W * 0.5;
-        const halfH = CARD_H * 0.5;
-
-        for (let i = 0; i < arr.length; i += 3) {
-          const ox = basePosArray[i];
-          const oy = basePosArray[i + 1];
-          const oz = basePosArray[i + 2];
-          const nx = ox / halfW;
-          const nz = oz / halfH;
-          const dy = bendZ * (nz * nz - 0.33) + bendX * (nx * nx - 0.33);
-          arr[i] = ox;
-          arr[i + 1] = oy + dy;
-          arr[i + 2] = oz;
-        }
-        pos.needsUpdate = true;
-        cardObj.geo.computeVertexNormals();
-      }
-
-      function flattenAllCards() {
-        for (let i = 0; i < cards.length; i++) {
-          if (cards[i].bendX !== 0 || cards[i].bendZ !== 0) {
-            setCardBend(cards[i], 0, 0);
-          }
-        }
-      }
-
-      // Предзагрузка всех 78 лицевых PNG-картинок сразу при старте
-      (async function preloadAll78Textures() {
-        const batchSize = 8;
+      // Фоновая предзагрузка всех 78 лицевых PNG-файлов сразу при запуске мини-аппа
+      (async function preloadAll78Cards() {
+        const batchSize = 6;
         for (let i = 0; i < cards.length; i += batchSize) {
-          const slice = cards.slice(i, i + batchSize);
-          await Promise.all(slice.map((c) => loadCardTextureIntoMaterial(c)));
+          const batch = cards.slice(i, i + batchSize);
+          await Promise.all(batch.map((c) => ensureCardFaceTexture(c)));
         }
       })();
 
-      function fisherYatesShuffle(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
-      }
-      fisherYatesShuffle(deckOrder);
-
-      function placeDeckAtHomeInstant() {
-        flattenAllCards();
-        for (let idx = 0; idx < deckOrder.length; idx++) {
-          const c = cards[deckOrder[idx]];
-          const y = TABLE_Y + CARD_THICKNESS * 0.5 + idx * CARD_STEP;
-          c.mesh.position.set(DECK_HOME.x + c.jitterX, y, DECK_HOME.z + c.jitterZ);
-          c.mesh.rotation.set(0, c.jitterYRot, 0);
+      function placeDeckAtHome(instant = true) {
+        for (let stackIdx = 0; stackIdx < deckOrder.length; stackIdx++) {
+          const c = cards[deckOrder[stackIdx]];
+          const targetY = TABLE_Y + CARD_THICKNESS * 0.5 + stackIdx * (CARD_THICKNESS * 1.03);
+          if (instant) {
+            c.mesh.position.set(
+              DECK_HOME.x + c.jitterX,
+              targetY,
+              DECK_HOME.z + c.jitterZ
+            );
+            c.mesh.rotation.set(0, c.jitterYRot, 0);
+          }
         }
       }
-      placeDeckAtHomeInstant();
+      placeDeckAtHome(true);
 
       // =====================================================================
-      // 8. МАГИЧЕСКОЕ СВЕЧЕНИЕ, ДЫМОК И ИСКРЫ У КОЛОДЫ
+      // 10. МАГИЧЕСКОЕ СВЕЧЕНИЕ, ДЫМОК И ЧАСТИЦЫ ВОКРУГ КОЛОДЫ
       // =====================================================================
       function createSoftGlowSprite(innerColor, outerColor) {
         const c = document.createElement('canvas');
@@ -923,77 +2165,83 @@
         return tex;
       }
 
-      const deckAura = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.45, 1.85),
-        new THREE.MeshBasicMaterial({
-          map: createSoftGlowSprite('rgba(255, 198, 132, 0.56)', 'rgba(175, 42, 62, 0.20)'),
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          opacity: 0.70
-        })
-      );
+      const deckAuraGeo = new THREE.PlaneGeometry(2.1, 2.5);
+      const deckAuraMat = new THREE.MeshBasicMaterial({
+        map: createSoftGlowSprite('rgba(255, 198, 132, 0.58)', 'rgba(175, 42, 62, 0.22)'),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0.72
+      });
+      const deckAura = new THREE.Mesh(deckAuraGeo, deckAuraMat);
       deckAura.rotation.x = -Math.PI / 2;
-      deckAura.position.set(DECK_HOME.x, TABLE_Y + 0.006, DECK_HOME.z);
+      deckAura.position.set(DECK_HOME.x, TABLE_Y + 0.008, DECK_HOME.z);
       scene.add(deckAura);
 
-      const SMOKE_COUNT = 22;
+      const SMOKE_COUNT = 26;
       const smokeGeo = new THREE.BufferGeometry();
       const smokePositions = new Float32Array(SMOKE_COUNT * 3);
-      const smokeData = Array.from({ length: SMOKE_COUNT }, () => ({
-        angle: Math.random() * Math.PI * 2,
-        radius: 0.1 + Math.random() * 0.36,
-        speed: 0.22 + Math.random() * 0.24,
-        phase: Math.random()
-      }));
+      const smokeData = [];
+      for (let i = 0; i < SMOKE_COUNT; i++) {
+        smokeData.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 0.15 + Math.random() * 0.52,
+          speed: 0.22 + Math.random() * 0.26,
+          phase: Math.random()
+        });
+      }
       smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePositions, 3));
       const smokeMat = new THREE.PointsMaterial({
         map: createSoftGlowSprite('rgba(228, 165, 132, 0.22)', 'rgba(130, 32, 52, 0.09)'),
-        size: 0.85,
+        size: 1.05,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        opacity: 0.50
+        opacity: 0.55
       });
       scene.add(new THREE.Points(smokeGeo, smokeMat));
 
-      const SPARK_COUNT = 46;
+      const SPARK_COUNT = 54;
       const sparkGeo = new THREE.BufferGeometry();
       const sparkPositions = new Float32Array(SPARK_COUNT * 3);
-      const sparkData = Array.from({ length: SPARK_COUNT }, () => ({
-        angle: Math.random() * Math.PI * 2,
-        radius: 0.15 + Math.random() * 0.56,
-        speed: 0.30 + Math.random() * 0.48,
-        phase: Math.random(),
-        swirl: (Math.random() - 0.5) * 1.4
-      }));
+      const sparkData = [];
+      for (let i = 0; i < SPARK_COUNT; i++) {
+        sparkData.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 0.2 + Math.random() * 0.78,
+          speed: 0.32 + Math.random() * 0.52,
+          phase: Math.random(),
+          swirl: (Math.random() - 0.5) * 1.4
+        });
+      }
       sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3));
       const sparkMat = new THREE.PointsMaterial({
         map: createSoftGlowSprite('rgba(255, 228, 172, 0.95)', 'rgba(235, 146, 74, 0.35)'),
-        size: 0.11,
+        size: 0.14,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        opacity: 0.82
+        opacity: 0.85
       });
       scene.add(new THREE.Points(sparkGeo, sparkMat));
 
       let magicEffectsIntensity = 1.0;
 
       function updateMagicParticles(time, dt) {
-        deckAura.material.opacity = (0.60 + Math.sin(time * 2.2) * 0.16) * magicEffectsIntensity;
-        const sc = 1.0 + Math.sin(time * 1.7) * 0.05;
-        deckAura.scale.set(sc, sc, 1);
+        const auraPulse = 0.62 + Math.sin(time * 2.2) * 0.16;
+        deckAuraMat.opacity = auraPulse * magicEffectsIntensity;
+        const auraScale = 1.0 + Math.sin(time * 1.7) * 0.05;
+        deckAura.scale.set(auraScale, auraScale, 1);
 
-        smokeMat.opacity = 0.46 * magicEffectsIntensity;
-        sparkMat.opacity = 0.82 * magicEffectsIntensity;
+        smokeMat.opacity = 0.48 * magicEffectsIntensity;
+        sparkMat.opacity = 0.85 * magicEffectsIntensity;
 
         const sp = smokeGeo.attributes.position.array;
         for (let i = 0; i < SMOKE_COUNT; i++) {
           const d = smokeData[i];
-          d.phase = (d.phase + dt * d.speed * 0.34) % 1;
-          const y = TABLE_Y + 0.10 + d.phase * 1.35;
-          const r = d.radius + d.phase * 0.25;
+          d.phase = (d.phase + dt * d.speed * 0.35) % 1;
+          const y = TABLE_Y + 0.15 + d.phase * 1.85;
+          const r = d.radius + d.phase * 0.35;
           const a = d.angle + time * 0.25 + d.phase * 1.2;
           sp[i * 3] = DECK_HOME.x + Math.cos(a) * r;
           sp[i * 3 + 1] = y;
@@ -1004,9 +2252,9 @@
         const kp = sparkGeo.attributes.position.array;
         for (let i = 0; i < SPARK_COUNT; i++) {
           const d = sparkData[i];
-          d.phase = (d.phase + dt * d.speed * 0.40) % 1;
-          const y = TABLE_Y + 0.08 + d.phase * 1.55;
-          const r = d.radius * (0.85 + d.phase * 0.4);
+          d.phase = (d.phase + dt * d.speed * 0.42) % 1;
+          const y = TABLE_Y + 0.08 + d.phase * 2.15;
+          const r = d.radius * (0.85 + d.phase * 0.45);
           const a = d.angle + time * d.swirl;
           kp[i * 3] = DECK_HOME.x + Math.cos(a) * r;
           kp[i * 3 + 1] = y;
@@ -1016,13 +2264,15 @@
       }
 
       // =====================================================================
-      // 9. УТИЛИТЫ АНИМАЦИИ
+      // 11. УТИЛИТЫ АНИМАЦИИ И ТАСОВКИ (ИЗ index_2.html)
       // =====================================================================
       const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
       const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 
-      const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+      function waitMs(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
 
       function animateDuration(durationMs, onUpdate) {
         return new Promise((resolve) => {
@@ -1037,263 +2287,101 @@
         });
       }
 
-      function computeStackTransform(centerPos, quat, index, totalCount) {
-        const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(quat);
-        const offset = (index - (totalCount - 1) * 0.5) * CARD_STEP;
-        return centerPos.clone().addScaledVector(normal, offset);
+      function fisherYatesShuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
       }
 
-      async function animMoveDeckTo(centerPos, euler, duration = 400) {
+      async function animLiftDeckToHands(centerPos = new THREE.Vector3(0, 1.32, -0.35), tiltEuler = new THREE.Euler(0.24, 0.16, 0.14)) {
         const starts = deckOrder.map((id) => ({
           pos: cards[id].mesh.position.clone(),
           quat: cards[id].mesh.quaternion.clone()
         }));
-        const targetQuat = new THREE.Quaternion().setFromEuler(euler);
-        const total = deckOrder.length;
+        const targetQuat = new THREE.Quaternion().setFromEuler(tiltEuler);
+        const upVec = new THREE.Vector3(0, 1, 0).applyQuaternion(targetQuat);
 
-        await animateDuration(duration, (raw) => {
+        await animateDuration(500, (raw) => {
           const t = easeInOutCubic(raw);
-          for (let i = 0; i < total; i++) {
+          for (let i = 0; i < deckOrder.length; i++) {
             const c = cards[deckOrder[i]];
-            const dst = computeStackTransform(centerPos, targetQuat, i, total);
+            const offset = (i - deckOrder.length / 2) * (CARD_THICKNESS * 1.03);
+            const dst = centerPos.clone().addScaledVector(upVec, offset);
             c.mesh.position.lerpVectors(starts[i].pos, dst, t);
             c.mesh.quaternion.slerpQuaternions(starts[i].quat, targetQuat, t);
           }
         });
       }
 
-      // =====================================================================
-      // 10. 6 РЕАЛИСТИЧНЫХ 3D-ТАСОВОК (БЕЗ ПРОВАЛИВАНИЯ КАРТ)
-      // =====================================================================
+      async function shuffleOverhand() {
+        const handTop = new THREE.Vector3(0.42, 1.48, -0.32);
+        const handBot = new THREE.Vector3(-0.34, 1.12, -0.26);
+        const qBot = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.18, 0.12, -0.08));
 
-      // 1. Поворот колоды на ~90° на ребро + быстрый сброс карт по одной вниз
-      async function shuffleVertical90Drop() {
-        const topHand = new THREE.Vector3(0.44, 1.52, -0.35);
-        const botHand = new THREE.Vector3(-0.32, 1.00, -0.30);
-
-        const eulerTop = new THREE.Euler(0.18, 0.14, 1.38);
-        const eulerBot = new THREE.Euler(0.14, -0.10, 1.18);
-        const qBot = new THREE.Quaternion().setFromEuler(eulerBot);
-
-        await animMoveDeckTo(topHand, eulerTop, 390);
+        await animLiftDeckToHands(handTop, new THREE.Euler(0.22, -0.18, 0.34));
         haptic('light');
 
+        const dropSteps = [1, 1, 1, 2, 1, 5, 1, 1, 8, 12, 1, 1, 10];
         let remaining = [...deckOrder];
-        let caught = [];
-        const total = deckOrder.length;
-        const pattern = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 1, 4, 1, 1, 1, 5, 1, 1, 6, 8];
+        let lowerHand = [];
+        const upBot = new THREE.Vector3(0, 1, 0).applyQuaternion(qBot);
 
-        for (const stepCount of pattern) {
-          if (remaining.length <= 18) break;
-          const chunk = remaining.splice(remaining.length - stepCount, stepCount);
-          const starts = chunk.map((id) => ({
+        for (const count of dropSteps) {
+          if (remaining.length <= 16) break;
+          const chunk = remaining.splice(remaining.length - count, count);
+          const startStates = chunk.map((id) => ({
             pos: cards[id].mesh.position.clone(),
             quat: cards[id].mesh.quaternion.clone()
           }));
-          const baseIdx = caught.length;
-          caught.push(...chunk);
+          const baseIdx = lowerHand.length;
+          lowerHand.push(...chunk);
 
-          const dur = stepCount === 1 ? 62 : 100;
+          const dur = count === 1 ? 105 : 175;
           await animateDuration(dur, (raw) => {
             const t = easeOutCubic(raw);
             for (let k = 0; k < chunk.length; k++) {
               const c = cards[chunk[k]];
-              const dst = computeStackTransform(botHand, qBot, baseIdx + k, total);
-              c.mesh.position.lerpVectors(starts[k].pos, dst, t);
-              const arc = Math.sin(t * Math.PI);
-              c.mesh.position.z += arc * 0.18;
-              c.mesh.position.y += arc * 0.08;
-              c.mesh.quaternion.slerpQuaternions(starts[k].quat, qBot, t);
-              c.mesh.rotateX(arc * 0.22);
+              const dst = handBot.clone().addScaledVector(upBot, (baseIdx + k - 39) * CARD_THICKNESS * 1.04);
+              c.mesh.position.lerpVectors(startStates[k].pos, dst, t);
+              c.mesh.position.y += Math.sin(t * Math.PI) * (0.14 + k * 0.008);
+              c.mesh.quaternion.slerpQuaternions(startStates[k].quat, qBot, t);
             }
           });
         }
 
         if (remaining.length > 0) {
-          haptic('medium');
-          const restSet = new Set(remaining);
-          deckOrder = [...remaining, ...caught];
+          deckOrder = [...remaining, ...lowerHand];
           const allStarts = deckOrder.map((id) => ({
             pos: cards[id].mesh.position.clone(),
             quat: cards[id].mesh.quaternion.clone()
           }));
-          const centerPos = new THREE.Vector3(0, 1.22, -0.32);
-          const qEnd = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.18, 0, 0.06));
 
-          await animateDuration(370, (raw) => {
+          haptic('medium');
+          await animateDuration(350, (raw) => {
             const t = easeInOutCubic(raw);
             for (let i = 0; i < deckOrder.length; i++) {
-              const id = deckOrder[i];
-              const c = cards[id];
-              const dst = computeStackTransform(centerPos, qEnd, i, deckOrder.length);
+              const c = cards[deckOrder[i]];
+              const dst = new THREE.Vector3(0, 1.28, -0.32).addScaledVector(upBot, (i - 39) * CARD_THICKNESS * 1.03);
               c.mesh.position.lerpVectors(allStarts[i].pos, dst, t);
-              if (restSet.has(id)) {
-                const arc = Math.sin(t * Math.PI);
-                c.mesh.position.x += arc * 0.30;
-                c.mesh.position.z -= arc * 0.40;
-                c.mesh.position.y -= arc * 0.15;
+              if (i < remaining.length) {
+                c.mesh.position.z -= Math.sin(t * Math.PI) * 0.55;
+                c.mesh.position.y -= Math.sin(t * Math.PI) * 0.25;
               }
-              c.mesh.quaternion.slerpQuaternions(allStarts[i].quat, qEnd, t);
+              c.mesh.quaternion.slerpQuaternions(allStarts[i].quat, qBot, t);
             }
           });
         }
       }
 
-      // 2. Упругая «Гармошка» с плавным 3D-изгибом каждой карты
-      async function shuffleSmoothSpring() {
-        const leftHand = new THREE.Vector3(-0.76, 1.40, -0.30);
-        const rightHand = new THREE.Vector3(0.76, 1.20, -0.30);
-        const eLeft = new THREE.Euler(0.22, 0.26, -0.44);
-        const eRight = new THREE.Euler(0.18, -0.22, 0.34);
-        const qRight = new THREE.Quaternion().setFromEuler(eRight);
-
-        await animMoveDeckTo(leftHand, eLeft, 360);
-        haptic('medium');
-
-        await animateDuration(170, (raw) => {
-          const bend = easeOutCubic(raw) * 0.095;
-          for (let i = 0; i < deckOrder.length; i++) {
-            setCardBend(cards[deckOrder[i]], 0, bend);
-          }
-        });
-
-        const total = deckOrder.length;
-        const starts = deckOrder.map((id) => ({
-          pos: cards[id].mesh.position.clone(),
-          quat: cards[id].mesh.quaternion.clone()
-        }));
-
-        await animateDuration(1150, (raw) => {
-          for (let i = 0; i < total; i++) {
-            const c = cards[deckOrder[i]];
-            const delay = (i / total) * 0.60;
-            const localT = THREE.MathUtils.clamp((raw - delay) / 0.40, 0, 1);
-            const t = easeInOutSine(localT);
-
-            const dst = computeStackTransform(rightHand, qRight, i, total);
-            c.mesh.position.lerpVectors(starts[i].pos, dst, t);
-
-            const arc = Math.sin(localT * Math.PI);
-            c.mesh.position.y += arc * 0.46;
-            c.mesh.position.z += arc * 0.16;
-
-            c.mesh.quaternion.slerpQuaternions(starts[i].quat, qRight, t);
-            if (localT > 0 && localT < 1) {
-              const flyBend = (1 - localT) * 0.095 + arc * 0.065;
-              setCardBend(c, -arc * 0.04, flyBend);
-              c.mesh.rotateZ(-arc * 0.36);
-            } else if (localT >= 1) {
-              setCardBend(c, 0, 0);
-            }
-          }
-        });
-
-        flattenAllCards();
-        await animMoveDeckTo(new THREE.Vector3(0, 1.22, -0.32), new THREE.Euler(0.18, 0, 0), 330);
-      }
-
-      // 3. Настольный Риффл с плавным прогибом краёв и выравниванием
-      async function shuffleTableRiffleBridge() {
-        const half = Math.floor(deckOrder.length / 2);
-        const leftHalf = deckOrder.slice(0, half);
-        const rightHalf = deckOrder.slice(half);
-
-        const leftPos = new THREE.Vector3(-0.46, TABLE_Y, -0.36);
-        const rightPos = new THREE.Vector3(0.46, TABLE_Y, -0.36);
-        const qLeft = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.10, 0));
-        const qRight = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.10, 0));
-
-        const starts = deckOrder.map((id) => ({
-          pos: cards[id].mesh.position.clone(),
-          quat: cards[id].mesh.quaternion.clone()
-        }));
-
-        await animateDuration(410, (raw) => {
-          const t = easeInOutCubic(raw);
-          for (let i = 0; i < deckOrder.length; i++) {
-            const isLeft = i < half;
-            const localIdx = isLeft ? i : i - half;
-            const base = isLeft ? leftPos : rightPos;
-            const dst = new THREE.Vector3(base.x, TABLE_Y + CARD_THICKNESS * 0.5 + localIdx * CARD_STEP, base.z);
-            const c = cards[deckOrder[i]];
-            c.mesh.position.lerpVectors(starts[i].pos, dst, t);
-            c.mesh.position.y += Math.sin(t * Math.PI) * 0.22;
-            c.mesh.quaternion.slerpQuaternions(starts[i].quat, isLeft ? qLeft : qRight, t);
-          }
-        });
-
-        await animateDuration(190, (raw) => {
-          const b = easeOutCubic(raw) * 0.08;
-          for (let i = 0; i < leftHalf.length; i++) setCardBend(cards[leftHalf[i]], b, 0);
-          for (let i = 0; i < rightHalf.length; i++) setCardBend(cards[rightHalf[i]], b, 0);
-        });
-
-        haptic('medium');
-
-        const interleaved = [];
-        let li = 0, ri = 0;
-        while (li < leftHalf.length || ri < rightHalf.length) {
-          const takeLeft = li < leftHalf.length && (ri >= rightHalf.length || Math.random() < 0.5);
-          if (takeLeft) interleaved.push({ id: leftHalf[li++], side: -1 });
-          else interleaved.push({ id: rightHalf[ri++], side: 1 });
-        }
-
-        const riffleStarts = interleaved.map((item) => ({
-          pos: cards[item.id].mesh.position.clone(),
-          quat: cards[item.id].mesh.quaternion.clone()
-        }));
-
-        await animateDuration(820, (raw) => {
-          for (let i = 0; i < interleaved.length; i++) {
-            const item = interleaved[i];
-            const c = cards[item.id];
-            const delay = (i / interleaved.length) * 0.64;
-            const localT = THREE.MathUtils.clamp((raw - delay) / 0.36, 0, 1);
-            const t = easeOutCubic(localT);
-
-            const targetX = item.side * 0.14;
-            const targetY = TABLE_Y + CARD_THICKNESS * 0.5 + i * CARD_STEP;
-            const targetZ = -0.36;
-
-            const arc = Math.sin(localT * Math.PI);
-            c.mesh.position.set(
-              THREE.MathUtils.lerp(riffleStarts[i].pos.x, targetX, t),
-              THREE.MathUtils.lerp(riffleStarts[i].pos.y, targetY, t) + arc * 0.15,
-              THREE.MathUtils.lerp(riffleStarts[i].pos.z, targetZ, t)
-            );
-            c.mesh.rotation.set(0, item.side * -0.04 * (1 - t), -item.side * arc * 0.24);
-            setCardBend(c, (1 - t) * 0.08 + arc * 0.04, 0);
-          }
-        });
-
-        deckOrder = interleaved.map((it) => it.id);
-
-        const sqStarts = deckOrder.map((id) => ({
-          pos: cards[id].mesh.position.clone(),
-          quat: cards[id].mesh.quaternion.clone()
-        }));
-        const qFlat = new THREE.Quaternion();
-        haptic('light');
-
-        await animateDuration(310, (raw) => {
-          const t = easeInOutCubic(raw);
-          for (let i = 0; i < deckOrder.length; i++) {
-            const c = cards[deckOrder[i]];
-            const dst = new THREE.Vector3(c.jitterX, TABLE_Y + CARD_THICKNESS * 0.5 + i * CARD_STEP, -0.36 + c.jitterZ);
-            c.mesh.position.lerpVectors(sqStarts[i].pos, dst, t);
-            c.mesh.quaternion.slerpQuaternions(sqStarts[i].quat, qFlat, t);
-            setCardBend(c, 0, 0);
-          }
-        });
-      }
-
-      // 4. Вытягивание пачек из середины (18-28 карт) наверх и под низ
       async function shuffleCenterPacketPulls() {
-        const center = new THREE.Vector3(0, 1.22, -0.32);
-        const holdEuler = new THREE.Euler(0.22, 0.06, 0.03);
+        const center = new THREE.Vector3(0, 1.32, -0.32);
+        const holdEuler = new THREE.Euler(0.24, 0.06, 0.04);
         const holdQuat = new THREE.Quaternion().setFromEuler(holdEuler);
+        const upVec = new THREE.Vector3(0, 1, 0).applyQuaternion(holdQuat);
 
-        await animMoveDeckTo(center, holdEuler, 350);
+        await animLiftDeckToHands(center, holdEuler);
 
         const moves = [
           { toTop: true, sideSign: 1 },
@@ -1301,22 +2389,22 @@
         ];
 
         for (const move of moves) {
-          const packetSize = 18 + Math.floor(Math.random() * 11);
+          const packetSize = 20 + Math.floor(Math.random() * 12);
           const startIdx = Math.floor((deckOrder.length - packetSize) / 2);
           const bottomPart = deckOrder.slice(0, startIdx);
           const middlePart = deckOrder.slice(startIdx, startIdx + packetSize);
           const topPart = deckOrder.slice(startIdx + packetSize);
-          const midSet = new Set(middlePart);
 
           const midStarts = middlePart.map((id) => cards[id].mesh.position.clone());
           haptic('light');
 
-          await animateDuration(230, (raw) => {
+          await animateDuration(250, (raw) => {
             const t = easeOutCubic(raw);
             for (let k = 0; k < middlePart.length; k++) {
               const c = cards[middlePart[k]];
               c.mesh.position.copy(midStarts[k]);
-              c.mesh.position.x += move.sideSign * 0.72 * t;
+              c.mesh.position.x += move.sideSign * 1.05 * t;
+              c.mesh.position.z += 0.14 * t;
             }
           });
 
@@ -1331,12 +2419,11 @@
             for (let i = 0; i < deckOrder.length; i++) {
               const id = deckOrder[i];
               const c = cards[id];
-              const dst = computeStackTransform(center, holdQuat, i, deckOrder.length);
+              const dst = center.clone().addScaledVector(upVec, (i - 39) * CARD_THICKNESS * 1.03);
               c.mesh.position.lerpVectors(phase2Starts[i], dst, t);
-              if (midSet.has(id)) {
-                const arc = Math.sin(t * Math.PI);
-                c.mesh.position.x += move.sideSign * 0.24 * arc;
-                c.mesh.position.y += (move.toTop ? 0.30 : -0.30) * arc;
+              if (middlePart.includes(id)) {
+                c.mesh.position.y += (move.toTop ? 0.36 : -0.34) * Math.sin(t * Math.PI);
+                c.mesh.position.x += move.sideSign * 0.22 * Math.sin(t * Math.PI);
               }
               c.mesh.quaternion.copy(holdQuat);
             }
@@ -1344,132 +2431,151 @@
         }
       }
 
-      // 5. Индусская тасовка (Hindu Shuffle)
-      async function shuffleHindu() {
-        const backHand = new THREE.Vector3(0, 1.35, -0.78);
-        const frontHand = new THREE.Vector3(0, 1.06, 0.14);
-        const eBack = new THREE.Euler(0.14, 0.05, 0);
-        const eFront = new THREE.Euler(0.06, -0.04, 0);
-        const qFront = new THREE.Quaternion().setFromEuler(eFront);
+      async function shuffleTableRiffle() {
+        const half = 39;
+        const leftHalf = deckOrder.slice(0, half);
+        const rightHalf = deckOrder.slice(half);
 
-        await animMoveDeckTo(backHand, eBack, 360);
-        haptic('light');
+        const leftPos = new THREE.Vector3(-0.62, TABLE_Y, -0.38);
+        const rightPos = new THREE.Vector3(0.62, TABLE_Y, -0.38);
+        const qLeft = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.16, 0));
+        const qRight = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -0.16, 0));
 
-        let remaining = [...deckOrder];
-        let frontPile = [];
-        const total = deckOrder.length;
-
-        while (remaining.length > 0) {
-          const take = remaining.length <= 12 ? remaining.length : 8 + Math.floor(Math.random() * 8);
-          const chunk = remaining.splice(remaining.length - take, take);
-          const starts = chunk.map((id) => ({
-            pos: cards[id].mesh.position.clone(),
-            quat: cards[id].mesh.quaternion.clone()
-          }));
-          const baseIdx = frontPile.length;
-          frontPile.push(...chunk);
-
-          haptic('light');
-          await animateDuration(165, (raw) => {
-            const t = easeOutCubic(raw);
-            for (let k = 0; k < chunk.length; k++) {
-              const c = cards[chunk[k]];
-              const dst = computeStackTransform(frontHand, qFront, baseIdx + k, total);
-              c.mesh.position.lerpVectors(starts[k].pos, dst, t);
-              c.mesh.position.y += Math.sin(t * Math.PI) * 0.15;
-              c.mesh.quaternion.slerpQuaternions(starts[k].quat, qFront, t);
-            }
-          });
-        }
-
-        deckOrder = frontPile;
-      }
-
-      // 6. Тройной настольный срез
-      async function shuffleThreePacketCut() {
-        const p1 = 24 + Math.floor(Math.random() * 6);
-        const p2 = 24 + Math.floor(Math.random() * 6);
-        const bot = deckOrder.slice(0, p1);
-        const mid = deckOrder.slice(p1, p1 + p2);
-        const top = deckOrder.slice(p1 + p2);
-
-        const slots = [
-          new THREE.Vector3(-0.72, TABLE_Y, -0.45),
-          new THREE.Vector3(0.0,   TABLE_Y, -0.40),
-          new THREE.Vector3(0.72,  TABLE_Y, -0.45)
-        ];
-        const piles = [bot, mid, top];
-        const qFlat = new THREE.Quaternion();
-
-        const starts1 = deckOrder.map((id) => ({
+        const starts = deckOrder.map((id) => ({
           pos: cards[id].mesh.position.clone(),
           quat: cards[id].mesh.quaternion.clone()
         }));
 
-        haptic('light');
-        await animateDuration(410, (raw) => {
+        await animateDuration(440, (raw) => {
           const t = easeInOutCubic(raw);
-          let globalIdx = 0;
-          for (let p = 0; p < 3; p++) {
-            const pile = piles[p];
-            for (let k = 0; k < pile.length; k++) {
-              const c = cards[pile[k]];
-              const dst = new THREE.Vector3(slots[p].x, TABLE_Y + CARD_THICKNESS * 0.5 + k * CARD_STEP, slots[p].z);
-              c.mesh.position.lerpVectors(starts1[globalIdx].pos, dst, t);
-              c.mesh.position.y += Math.sin(t * Math.PI) * (0.16 + p * 0.07);
-              c.mesh.quaternion.slerpQuaternions(starts1[globalIdx].quat, qFlat, t);
-              globalIdx++;
+          for (let i = 0; i < deckOrder.length; i++) {
+            const isLeft = i < half;
+            const localIdx = isLeft ? i : i - half;
+            const base = isLeft ? leftPos : rightPos;
+            const dst = new THREE.Vector3(base.x, TABLE_Y + CARD_THICKNESS * 0.5 + localIdx * CARD_THICKNESS * 1.05, base.z);
+            const c = cards[deckOrder[i]];
+            c.mesh.position.lerpVectors(starts[i].pos, dst, t);
+            c.mesh.position.y += Math.sin(t * Math.PI) * 0.28;
+            c.mesh.quaternion.slerpQuaternions(starts[i].quat, isLeft ? qLeft : qRight, t);
+          }
+        });
+
+        haptic('medium');
+
+        const interleaved = [];
+        let li = 0, ri = 0;
+        while (li < leftHalf.length || ri < rightHalf.length) {
+          const takeLeft = li < leftHalf.length && (ri >= rightHalf.length || Math.random() < 0.52);
+          if (takeLeft) interleaved.push({ id: leftHalf[li++], side: -1 });
+          else interleaved.push({ id: rightHalf[ri++], side: 1 });
+        }
+
+        const riffleStarts = interleaved.map((item) => ({
+          pos: cards[item.id].mesh.position.clone(),
+          quat: cards[item.id].mesh.quaternion.clone()
+        }));
+
+        await animateDuration(820, (raw) => {
+          for (let i = 0; i < interleaved.length; i++) {
+            const item = interleaved[i];
+            const c = cards[item.id];
+            const delay = (i / interleaved.length) * 0.65;
+            const localT = THREE.MathUtils.clamp((raw - delay) / 0.35, 0, 1);
+            const t = easeOutCubic(localT);
+
+            const targetX = item.side * 0.16;
+            const targetY = TABLE_Y + CARD_THICKNESS * 0.5 + i * CARD_THICKNESS * 1.04;
+            const targetZ = -0.38;
+
+            c.mesh.position.set(
+              THREE.MathUtils.lerp(riffleStarts[i].pos.x, targetX, t),
+              THREE.MathUtils.lerp(riffleStarts[i].pos.y, targetY, t) + Math.sin(localT * Math.PI) * 0.24,
+              THREE.MathUtils.lerp(riffleStarts[i].pos.z, targetZ, t)
+            );
+
+            const tiltZ = -item.side * Math.sin(localT * Math.PI) * 0.38;
+            c.mesh.rotation.set(0, item.side * -0.05 * (1 - t), tiltZ);
+          }
+        });
+
+        deckOrder = interleaved.map((it) => it.id);
+
+        const sqStarts = deckOrder.map((id) => ({
+          pos: cards[id].mesh.position.clone(),
+          quat: cards[id].mesh.quaternion.clone()
+        }));
+        const qFlat = new THREE.Quaternion();
+
+        haptic('light');
+        await animateDuration(300, (raw) => {
+          const t = easeInOutCubic(raw);
+          for (let i = 0; i < deckOrder.length; i++) {
+            const c = cards[deckOrder[i]];
+            const dst = new THREE.Vector3(c.jitterX, TABLE_Y + CARD_THICKNESS * 0.5 + i * CARD_THICKNESS * 1.03, -0.38 + c.jitterZ);
+            c.mesh.position.lerpVectors(sqStarts[i].pos, dst, t);
+            c.mesh.quaternion.slerpQuaternions(sqStarts[i].quat, qFlat, t);
+          }
+        });
+      }
+
+      async function shuffleCardSpring() {
+        const leftHand = new THREE.Vector3(-0.98, 1.48, -0.30);
+        const rightHand = new THREE.Vector3(0.98, 1.24, -0.30);
+        const qRight = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.20, -0.24, 0.34));
+
+        await animLiftDeckToHands(leftHand, new THREE.Euler(0.24, 0.28, -0.46));
+        haptic('medium');
+
+        const upRight = new THREE.Vector3(0, 1, 0).applyQuaternion(qRight);
+        const starts = deckOrder.map((id) => ({
+          pos: cards[id].mesh.position.clone(),
+          quat: cards[id].mesh.quaternion.clone()
+        }));
+
+        await animateDuration(1000, (raw) => {
+          const total = deckOrder.length;
+          for (let i = 0; i < total; i++) {
+            const c = cards[deckOrder[i]];
+            const delay = (i / total) * 0.62;
+            const localT = THREE.MathUtils.clamp((raw - delay) / 0.38, 0, 1);
+            const t = easeInOutSine(localT);
+
+            const dst = rightHand.clone().addScaledVector(upRight, (i - 39) * CARD_THICKNESS * 1.03);
+            c.mesh.position.lerpVectors(starts[i].pos, dst, t);
+
+            const arc = Math.sin(localT * Math.PI);
+            c.mesh.position.y += arc * 0.56;
+            c.mesh.position.z += arc * 0.22;
+
+            c.mesh.quaternion.slerpQuaternions(starts[i].quat, qRight, t);
+            if (localT > 0 && localT < 1) {
+              c.mesh.rotateZ(-arc * 0.55);
+              c.mesh.rotateX(arc * 0.18);
             }
           }
         });
 
-        await waitMs(100);
-
-        const gatherOrder = [mid, top, bot];
-        deckOrder = [...mid, ...top, ...bot];
-        const centerSlot = new THREE.Vector3(0, TABLE_Y, -0.40);
-
-        let currentHeight = mid.length;
-        for (let g = 1; g < 3; g++) {
-          const pile = gatherOrder[g];
-          const pStarts = pile.map((id) => cards[id].mesh.position.clone());
-          haptic('light');
-          await animateDuration(280, (raw) => {
-            const t = easeInOutCubic(raw);
-            for (let k = 0; k < pile.length; k++) {
-              const c = cards[pile[k]];
-              const dst = new THREE.Vector3(
-                centerSlot.x + c.jitterX,
-                TABLE_Y + CARD_THICKNESS * 0.5 + (currentHeight + k) * CARD_STEP,
-                centerSlot.z + c.jitterZ
-              );
-              c.mesh.position.lerpVectors(pStarts[k], dst, t);
-              c.mesh.position.y += Math.sin(t * Math.PI) * 0.30;
-            }
-          });
-          currentHeight += pile.length;
-        }
+        await animLiftDeckToHands(new THREE.Vector3(0, 1.32, -0.32), new THREE.Euler(0.2, 0, 0));
       }
 
       async function animReturnDeckHome() {
-        flattenAllCards();
         const starts = deckOrder.map((id) => ({
           pos: cards[id].mesh.position.clone(),
           quat: cards[id].mesh.quaternion.clone()
         }));
         const qFlat = new THREE.Quaternion();
 
-        await animateDuration(460, (raw) => {
+        await animateDuration(500, (raw) => {
           const t = easeInOutCubic(raw);
           for (let i = 0; i < deckOrder.length; i++) {
             const c = cards[deckOrder[i]];
             const dst = new THREE.Vector3(
               DECK_HOME.x + c.jitterX,
-              TABLE_Y + CARD_THICKNESS * 0.5 + i * CARD_STEP,
+              TABLE_Y + CARD_THICKNESS * 0.5 + i * CARD_THICKNESS * 1.03,
               DECK_HOME.z + c.jitterZ
             );
             c.mesh.position.lerpVectors(starts[i].pos, dst, t);
-            c.mesh.position.y += Math.sin(t * Math.PI) * 0.20;
+            c.mesh.position.y += Math.sin(t * Math.PI) * 0.22;
             const targetQ = qFlat.clone().setFromEuler(new THREE.Euler(0, c.jitterYRot, 0));
             c.mesh.quaternion.slerpQuaternions(starts[i].quat, targetQ, t);
           }
@@ -1477,37 +2583,54 @@
       }
 
       // =====================================================================
-      // 11. ВЫДАЧА 3 КАРТ, ПОДЪЁМ 90° (БЕЗ ОТРАЖЕНИЯ РУБАШКИ), ПЛАВНЫЙ РАЗВОРОТ
+      // 12. ВЫДАЧА 3 ИЛИ 6 КАРТ НА СТОЛ (В 1 ИЛИ 2 РЯДА), ПОКАЗ И СОХРАНЕНИЕ
       // =====================================================================
-      const SPREAD_SLOTS = [
-        new THREE.Vector3(-0.57, TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.54),
-        new THREE.Vector3(0.0,   TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.58),
-        new THREE.Vector3(0.57,  TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.54)
-      ];
+      function getTableSpreadSlots(count) {
+        if (count === 6) {
+          // 2 ряда по 3 карты на столе ближе к камере
+          return [
+            new THREE.Vector3(-0.88, TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.22),
+            new THREE.Vector3(0.0,   TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.26),
+            new THREE.Vector3(0.88,  TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.22),
+            new THREE.Vector3(-0.92, TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 1.56),
+            new THREE.Vector3(0.0,   TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 1.60),
+            new THREE.Vector3(0.92,  TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 1.56)
+          ];
+        }
+        return [
+          new THREE.Vector3(-0.92, TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.92),
+          new THREE.Vector3(0.0,   TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.98),
+          new THREE.Vector3(0.92,  TABLE_Y + CARD_THICKNESS * 0.5 + 0.004, 0.92)
+        ];
+      }
 
       let drawnCards = [];
-      let appState = 'IDLE';
-
-      const hintPillEl = document.getElementById('hint-pill');
-      const resetBtnEl = document.getElementById('reset-btn');
+      let appState = 'IDLE'; // IDLE | SHUFFLING | DEALING | REVEALING | DONE
 
       async function runTarotReading() {
         if (appState !== 'IDLE') return;
+        if (!currentQuestion) {
+          openMenu('screen-home');
+          return;
+        }
+
+        const count = currentSpreadCount;
         appState = 'SHUFFLING';
         haptic('medium');
 
         hintPillEl.classList.add('hidden');
-        resetBtnEl.classList.remove('visible');
+        resetBtnEl.classList.add('hidden-el');
+        toBotBtnEl.classList.add('hidden-el');
 
-        animateDuration(380, (t) => { magicEffectsIntensity = 1.0 - 0.72 * t; });
+        animateDuration(400, (t) => { magicEffectsIntensity = 1.0 - 0.72 * t; });
+
+        fisherYatesShuffle(deckOrder);
 
         const allShuffles = [
-          shuffleVertical90Drop,
-          shuffleSmoothSpring,
-          shuffleTableRiffleBridge,
+          shuffleOverhand,
           shuffleCenterPacketPulls,
-          shuffleHindu,
-          shuffleThreePacketCut
+          shuffleTableRiffle,
+          shuffleCardSpring
         ];
         const chosen = fisherYatesShuffle([...allShuffles]).slice(0, 3);
 
@@ -1515,39 +2638,47 @@
           await fn();
         }
 
+        fisherYatesShuffle(deckOrder);
         await animReturnDeckHome();
 
+        // Берём 3 или 6 верхних карт из колоды
         appState = 'DEALING';
-        drawnCards = [
-          cards[deckOrder.pop()],
-          cards[deckOrder.pop()],
-          cards[deckOrder.pop()]
-        ];
-
-        const faceLoadPromise = Promise.all(drawnCards.map((c) => loadCardTextureIntoMaterial(c)));
-
-        // Выкладываем 3 карты на стол рубашкой вверх
-        for (let i = 0; i < 3; i++) {
-          const c = drawnCards[i];
-          const startPos = c.mesh.position.clone();
-          const startQuat = c.mesh.quaternion.clone();
-          const endPos = SPREAD_SLOTS[i].clone();
-          const endQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (i - 1) * -0.025, 0));
-
-          haptic('light');
-          await animateDuration(380, (raw) => {
-            const t = easeOutCubic(raw);
-            c.mesh.position.lerpVectors(startPos, endPos, t);
-            c.mesh.position.y += Math.sin(t * Math.PI) * 0.32;
-            c.mesh.quaternion.slerpQuaternions(startQuat, endQuat, t);
-          });
-          await waitMs(80);
+        drawnCards = [];
+        for (let i = 0; i < count; i++) {
+          drawnCards.push(cards[deckOrder.pop()]);
         }
 
-        await faceLoadPromise;
-        await waitMs(300);
+        // Гарантированно и быстро (с таймаутом 1.8с) убеждаемся, что текстуры этих карт готовы
+        const texturesReadyPromise = Promise.all(drawnCards.map((c) => ensureCardFaceTexture(c)));
 
-        // ПОДЪЁМ НА 90° ПЕРЕД КАМЕРОЙ И ПЛАВНЫЙ РАЗВОРОТ ЛИЦОМ К ПОЛЬЗОВАТЕЛЮ
+        const tableSlots = getTableSpreadSlots(count);
+
+        // Выдаём карты на стол в 1 ряд (3 карты) или в 2 ряда (6 карт)
+        for (let i = 0; i < count; i++) {
+          const c = drawnCards[i];
+          const col = i % 3;
+          const startPos = c.mesh.position.clone();
+          const startQuat = c.mesh.quaternion.clone();
+          const endPos = tableSlots[i].clone();
+          const endQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (col - 1) * -0.035, 0));
+
+          haptic('light');
+          await animateDuration(count === 6 ? 300 : 390, (raw) => {
+            const t = easeOutCubic(raw);
+            c.mesh.position.lerpVectors(startPos, endPos, t);
+            c.mesh.position.y += Math.sin(t * Math.PI) * 0.36;
+            c.mesh.quaternion.slerpQuaternions(startQuat, endQuat, t);
+          });
+          await waitMs(65);
+        }
+
+        // Ждём готовности текстур (никогда не висит дольше 1.8с благодаря таймауту)
+        await texturesReadyPromise;
+        await waitMs(250);
+
+        // ===================================================================
+        // ПОДЪЁМ НА 90° ПЕРЕД КАМЕРОЙ И РАЗВОРОТ ЛИЦОМ К ПОЛЬЗОВАТЕЛЮ
+        // ===================================================================
         appState = 'REVEALING';
         haptic('success');
 
@@ -1556,117 +2687,160 @@
         const camRight = new THREE.Vector3().crossVectors(camForward, camera.up).normalize();
         const camUp = new THREE.Vector3().crossVectors(camRight, camForward).normalize();
 
-        const spacing = CARD_W + 0.085;
-        const totalSpanW = 2 * spacing + CARD_W;
-        const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-        const autoDist = totalSpanW / (0.86 * 2 * Math.tan(vFovRad / 2) * camera.aspect);
-        const distFromCam = THREE.MathUtils.clamp(autoDist, 3.6, 7.2);
+        const isNarrow = window.innerWidth / window.innerHeight < 0.62;
+        const distFromCam = count === 6
+          ? (isNarrow ? 4.35 : 3.95)
+          : (isNarrow ? 3.55 : 3.25);
+        const spacingX = count === 6
+          ? (isNarrow ? 0.80 : 0.90)
+          : (isNarrow ? 0.82 : 0.92);
+        const spacingY = isNarrow ? 1.32 : 1.34;
 
         const revealCenter = camera.position.clone()
           .addScaledVector(camForward, distFromCam)
           .addScaledVector(camUp, -0.02);
 
-        // РУБАШКОЙ (+Y) К КАМЕРЕ (ТОЧНО БЕЗ ОТРАЖЕНИЯ И ПЕРЕВОРОТА):
-        // +X -> +camRight (право рубашки справа)
-        // +Y -> -camForward (рубашка смотрит на камеру)
-        // +Z -> -camUp (-Z = верх рубашки смотрит ВВЕРХ)
-        const backMatrix = new THREE.Matrix4().makeBasis(
-          camRight.clone(),
+        const rotBackMatrix = new THREE.Matrix4().makeBasis(
+          camRight.clone().negate(),
           camForward.clone().negate(),
           camUp.clone().negate()
         );
-        const revealBackQuat = new THREE.Quaternion().setFromRotationMatrix(backMatrix);
-
-        // ЛИЦОМ (-Y) К КАМЕРЕ (поворот на 180° вокруг camUp):
-        // +X -> -camRight, +Y -> +camForward (-Y на камеру), +Z -> -camUp (-Z = верх лица ВВЕРХ)
-        const faceMatrix = new THREE.Matrix4().makeBasis(
-          camRight.clone().negate(),
-          camForward.clone(),
-          camUp.clone().negate()
-        );
-        const revealFaceQuat = new THREE.Quaternion().setFromRotationMatrix(faceMatrix);
+        const revealBackQuat = new THREE.Quaternion().setFromRotationMatrix(rotBackMatrix);
 
         const dealStarts = drawnCards.map((c) => ({
           pos: c.mesh.position.clone(),
           quat: c.mesh.quaternion.clone()
         }));
-        const revealTargets = drawnCards.map((_, i) =>
-          revealCenter.clone().addScaledVector(camRight, (i - 1) * spacing)
-        );
 
-        // 1. Поднимаем карты на 90° перед камерой (рубашкой к нам, в нормальной ориентации)
+        const revealTargets = drawnCards.map((_, i) => {
+          const col = i % 3;
+          const row = Math.floor(i / 3);
+          const offsetX = (col - 1) * spacingX;
+          const offsetY = count === 6 ? (0.5 - row) * spacingY : 0;
+          return revealCenter.clone()
+            .addScaledVector(camRight, offsetX)
+            .addScaledVector(camUp, offsetY);
+        });
+
+        // Шаг 1: Поднимаем карты на 90° перед камерой
         await animateDuration(500, (raw) => {
           const t = easeOutCubic(raw);
-          // Мягкое рассеянное усиление света без бликов
-          ambientLight.intensity = baseAmbientIntensity + 0.35 * t;
-          revealFillLight.intensity = 0.42 * t;
-          for (let i = 0; i < 3; i++) {
+          revealSpot.intensity = 2.2 * t;
+          for (let i = 0; i < count; i++) {
             const c = drawnCards[i];
             c.mesh.position.lerpVectors(dealStarts[i].pos, revealTargets[i], t);
             c.mesh.quaternion.slerpQuaternions(dealStarts[i].quat, revealBackQuat, t);
           }
         });
 
-        // 2. Плавный 3D-разворот на 180° лицом к камере
-        await animateDuration(760, (raw) => {
-          for (let i = 0; i < 3; i++) {
+        // Шаг 2: Разворот лицом к камере
+        await animateDuration(650, (raw) => {
+          for (let i = 0; i < count; i++) {
             const c = drawnCards[i];
-            const localT = THREE.MathUtils.clamp((raw - i * 0.08) / 0.84, 0, 1);
+            const localT = THREE.MathUtils.clamp((raw - i * 0.05) / 0.72, 0, 1);
             const eased = easeInOutCubic(localT);
             const spin = new THREE.Quaternion().setFromAxisAngle(camUp, Math.PI * eased);
             c.mesh.quaternion.copy(spin).multiply(revealBackQuat);
             c.mesh.position.copy(revealTargets[i]);
-            c.mesh.position.addScaledVector(camForward, -Math.sin(eased * Math.PI) * 0.11);
+            c.mesh.position.addScaledVector(camForward, -Math.sin(eased * Math.PI) * 0.12);
           }
         });
 
-        for (let i = 0; i < 3; i++) {
-          drawnCards[i].mesh.quaternion.copy(revealFaceQuat);
-          drawnCards[i].mesh.position.copy(revealTargets[i]);
-        }
-
-        // Показываем ровно 3 секунды
+        // Держим 3 секунды перед камерой
         await waitMs(3000);
 
-        // 3. Аккуратно опускаем карты на стол ЛИЦОМ ВВЕРХ (поворот по Z на Math.PI кладёт -Y вверх, -Z к стене!)
+        // Шаг 3: Опускаем карты обратно на стол лицом вверх
         const downStarts = drawnCards.map((c) => ({
           pos: c.mesh.position.clone(),
           quat: c.mesh.quaternion.clone()
         }));
 
-        await animateDuration(660, (raw) => {
+        await animateDuration(640, (raw) => {
           const t = easeInOutCubic(raw);
-          ambientLight.intensity = baseAmbientIntensity + 0.35 * (1 - t);
-          revealFillLight.intensity = 0.42 * (1 - t);
-          for (let i = 0; i < 3; i++) {
+          revealSpot.intensity = 2.2 * (1 - t);
+          for (let i = 0; i < count; i++) {
             const c = drawnCards[i];
-            const dstPos = SPREAD_SLOTS[i].clone();
-            const dstQuat = new THREE.Quaternion().setFromEuler(
-              new THREE.Euler(0, (i - 1) * -0.025, Math.PI)
-            );
+            const col = i % 3;
+            const dstPos = tableSlots[i].clone();
+            const dstQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (col - 1) * -0.035, Math.PI));
             c.mesh.position.lerpVectors(downStarts[i].pos, dstPos, t);
-            c.mesh.position.y += Math.sin(t * Math.PI) * 0.22;
+            c.mesh.position.y += Math.sin(t * Math.PI) * 0.24;
             c.mesh.quaternion.slerpQuaternions(downStarts[i].quat, dstQuat, t);
           }
         });
 
         animateDuration(550, (t) => { magicEffectsIntensity = 0.28 + 0.52 * t; });
 
-        appState = 'DONE';
-        resetBtnEl.classList.add('visible');
-
-        window.LAST_TAROT_READING = drawnCards.map((c, idx) => ({
+        // Сохраняем расклад в историю и формируем payload для Python-бота
+        const nowStr = new Date().toLocaleString('ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        const cardsSummary = drawnCards.map((c, idx) => ({
           position: idx + 1,
-          card: c.name
+          name: c.name,
+          imageUrl: c.resolvedUrl || ''
         }));
+        const draftInterpretation = buildDraftInterpretation(currentQuestion, cardsSummary);
+
+        const record = {
+          id: Date.now(),
+          date: nowStr,
+          question: currentQuestion,
+          spreadCount: count,
+          cards: cardsSummary,
+          interpretation: draftInterpretation
+        };
+
+        const historyList = loadHistory();
+        historyList.unshift(record);
+        saveHistory(historyList);
+
+        window.LAST_TAROT_READING = {
+          action: 'tarot_reading_result',
+          question: currentQuestion,
+          spread_count: count,
+          cards: cardsSummary.map((c) => ({ position: c.position, card: c.name })),
+          draft_interpretation: draftInterpretation
+        };
+
+        appState = 'DONE';
+        toBotBtnEl.classList.remove('hidden-el');
+        resetBtnEl.classList.remove('hidden-el');
       }
 
-      async function resetReading() {
+      // Кнопка «Постичь толкование» -> отправка данных в Python-бота Telegram и закрытие Mini App
+      toBotBtnEl.addEventListener('click', () => {
+        haptic('success');
+        const payload = JSON.stringify(window.LAST_TAROT_READING || {});
+        if (tg) {
+          try {
+            if (typeof tg.sendData === 'function') {
+              tg.sendData(payload);
+            }
+            tg.close();
+            return;
+          } catch (e) {
+            console.warn('Telegram sendData/close fallback:', e);
+          }
+        }
+        // Если открыто в обычном браузере (вне Telegram) — сразу открываем этот расклад в Истории
+        lastMenuBeforeHistory = 'TABLE';
+        renderHistoryList();
+        const latest = loadHistory()[0];
+        if (latest) openHistoryDetail(latest);
+        else openMenu('screen-history');
+      });
+
+      async function resetReading(silent = false) {
         if (appState !== 'DONE') return;
         appState = 'SHUFFLING';
-        haptic('light');
+        if (!silent) haptic('light');
 
-        resetBtnEl.classList.remove('visible');
+        toBotBtnEl.classList.add('hidden-el');
+        resetBtnEl.classList.add('hidden-el');
 
         deckOrder.push(...drawnCards.map((c) => c.id));
         drawnCards = [];
@@ -1675,18 +2849,95 @@
         animateDuration(450, (t) => { magicEffectsIntensity = 0.8 + 0.2 * t; });
 
         appState = 'IDLE';
-        hintPillEl.classList.remove('hidden');
+        if (!silent) {
+          hintPillEl.classList.remove('hidden');
+        }
       }
 
-      resetBtnEl.addEventListener('click', resetReading);
+      resetBtnEl.addEventListener('click', () => resetReading(false));
 
       // =====================================================================
-      // 12. ИНТЕРАКТИВ: НАЖАТИЕ НА КОЛОДУ
+      // 13. РЕНДЕР ИСТОРИИ РАСКЛАДОВ И ПРОСМОТР КАРТОЧКИ РАСКЛАДА
+      // =====================================================================
+      const historyListEl = document.getElementById('history-list');
+
+      function openHistoryDetail(item) {
+        document.getElementById('detail-date-label').textContent = `${item.date} • ${item.spreadCount} карт`;
+        document.getElementById('detail-question-text').textContent = item.question;
+        document.getElementById('detail-interpretation-text').textContent = item.interpretation;
+
+        const grid = document.getElementById('detail-cards-grid');
+        grid.innerHTML = '';
+
+        item.cards.forEach((cObj) => {
+          const thumb = document.createElement('div');
+          thumb.className = 'hist-card-thumb';
+
+          const img = document.createElement('img');
+          img.alt = cObj.name;
+          const candidates = getCardFilenameCandidates(cObj.name);
+          let tryIdx = 0;
+          if (cObj.imageUrl) {
+            img.src = cObj.imageUrl;
+          } else {
+            img.src = candidates[0];
+          }
+          img.onerror = () => {
+            tryIdx++;
+            if (tryIdx < candidates.length) {
+              img.src = candidates[tryIdx];
+            } else {
+              img.style.display = 'none';
+            }
+          };
+
+          const label = document.createElement('span');
+          label.textContent = cObj.name;
+
+          thumb.appendChild(img);
+          thumb.appendChild(label);
+          grid.appendChild(thumb);
+        });
+
+        showMenuScreen('screen-history-detail');
+      }
+
+      function renderHistoryList() {
+        const items = loadHistory();
+        historyListEl.innerHTML = '';
+        if (!items.length) {
+          historyListEl.innerHTML = '<div class="empty-history">Ваша хроника пока пуста.<br/>Совершите первый расклад, и Арканы сохранят его здесь.</div>';
+          return;
+        }
+
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'history-card-item';
+          const namesStr = item.cards.map((c) => c.name).join(' • ');
+          row.innerHTML = `
+            <div class="history-meta">
+              <span>${item.date}</span>
+              <span>${item.spreadCount} карт</span>
+            </div>
+            <div class="history-q">${item.question}</div>
+            <div class="history-cards-preview">${namesStr}</div>
+          `;
+          row.addEventListener('click', () => {
+            haptic('light');
+            openHistoryDetail(item);
+          });
+          historyListEl.appendChild(row);
+        });
+      }
+
+      // =====================================================================
+      // 14. ИНТЕРАКТИВ: НАЖАТИЕ НА КОЛОДУ (RAYCASTER)
       // =====================================================================
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
 
       function handlePointerDown(clientX, clientY) {
+        if (!menuBackdropEl.classList.contains('closed')) return;
         if (appState !== 'IDLE') return;
         const rect = canvas.getBoundingClientRect();
         pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -1699,10 +2950,12 @@
         }
       }
 
-      canvas.addEventListener('pointerdown', (e) => handlePointerDown(e.clientX, e.clientY));
+      canvas.addEventListener('pointerdown', (e) => {
+        handlePointerDown(e.clientX, e.clientY);
+      });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (appState !== 'IDLE') {
+        if (!menuBackdropEl.classList.contains('closed') || appState !== 'IDLE') {
           canvas.style.cursor = 'default';
           return;
         }
@@ -1715,7 +2968,7 @@
       });
 
       // =====================================================================
-      // 13. ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
+      // 15. ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
       // =====================================================================
       const clock = new THREE.Clock();
 
@@ -1724,11 +2977,11 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.getElapsedTime();
 
-        leftCandleLight.intensity = 3.7 + Math.sin(elapsed * 6.4) * 0.24 + Math.sin(elapsed * 14.3) * 0.10;
-        rightCandleLight.intensity = 3.1 + Math.cos(elapsed * 5.7) * 0.20 + Math.sin(elapsed * 12.1) * 0.09;
+        leftCandleLight.intensity = 4.2 + Math.sin(elapsed * 6.4) * 0.28 + Math.sin(elapsed * 14.3) * 0.14;
+        rightCandleLight.intensity = 3.5 + Math.cos(elapsed * 5.7) * 0.24 + Math.sin(elapsed * 12.1) * 0.12;
 
         if (appState === 'IDLE') {
-          deckGroup.position.y = Math.sin(elapsed * 1.9) * 0.005;
+          deckGroup.position.y = Math.sin(elapsed * 1.9) * 0.008;
         } else {
           deckGroup.position.y = THREE.MathUtils.lerp(deckGroup.position.y, 0, 0.15);
         }
