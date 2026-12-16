@@ -6,15 +6,8 @@
     <title>Carat Bot AI</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
         :root {
             --accent: #C9E7FF;
@@ -45,78 +38,45 @@
             touch-action: pan-y;
         }
 
-        /* Сине-голубое нижнее свечение */
+        /* Нижнее сине-голубое свечение и градиент под строкой ввода — всегда активны на главном меню */
         .ambient-bottom-aura {
             position: fixed;
-            bottom: -14%;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 52vh;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(125% 75% at 50% 100%, rgba(56, 145, 255, 0.56) 0%, rgba(37, 99, 235, 0.28) 38%, rgba(15, 23, 42, 0.06) 68%, rgba(0, 0, 0, 0) 100%);
+            transition: opacity 0.35s ease;
+        }
+
+        .ambient-bottom-aura::before {
+            content: '';
+            position: absolute;
+            bottom: -6%;
             left: 50%;
             transform: translateX(-50%);
-            width: 150vw;
-            height: 54vh;
-            pointer-events: none;
-            z-index: 0;
-            filter: blur(44px);
-            opacity: 0.95;
-            transition: opacity 0.5s ease;
-        }
-
-        .aura-blob {
-            position: absolute;
-            border-radius: 50%;
-            mix-blend-mode: screen;
-        }
-
-        .aura-blob-1 {
-            width: 85vw;
-            height: 36vh;
-            bottom: 2%;
-            left: 2%;
-            background: radial-gradient(circle, rgba(37, 99, 235, 0.78) 0%, rgba(29, 78, 216, 0.35) 55%, transparent 78%);
-            animation: floatBlue1 9s ease-in-out infinite alternate;
-        }
-
-        .aura-blob-2 {
-            width: 82vw;
-            height: 34vh;
-            bottom: 0%;
-            right: 2%;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.68) 0%, rgba(37, 99, 235, 0.28) 55%, transparent 78%);
-            animation: floatBlue2 11s ease-in-out infinite alternate;
-        }
-
-        .aura-blob-3 {
-            width: 72vw;
+            width: 120vw;
             height: 28vh;
-            bottom: -2%;
-            left: 22%;
-            background: radial-gradient(circle, rgba(147, 197, 253, 0.62) 0%, rgba(59, 130, 246, 0.24) 55%, transparent 76%);
-            animation: floatBlue3 8s ease-in-out infinite alternate;
+            background: radial-gradient(ellipse at 50% 90%, rgba(147, 197, 253, 0.52) 0%, rgba(59, 130, 246, 0.22) 45%, transparent 75%);
+            filter: blur(26px);
         }
 
-        @keyframes floatBlue1 {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(6vw, -2vh) scale(1.1); }
-        }
-        @keyframes floatBlue2 {
-            0% { transform: translate(0, 0) scale(1.04); }
-            100% { transform: translate(-7vw, -3vh) scale(0.96); }
-        }
-        @keyframes floatBlue3 {
-            0% { transform: translate(-3vw, 1vh) scale(0.97); }
-            100% { transform: translate(5vw, -2vh) scale(1.08); }
-        }
-
+        /* Свечение строго по центру за алмазом — всегда активно на главном меню */
         .ambient-center-glow {
             position: fixed;
-            top: 38%;
+            top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             width: 240px;
             height: 240px;
-            background: radial-gradient(circle, rgba(96, 165, 250, 0.24) 0%, rgba(37, 99, 235, 0.08) 50%, transparent 72%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(147, 197, 253, 0.36) 0%, rgba(56, 130, 246, 0.16) 44%, rgba(0, 0, 0, 0) 72%);
+            filter: blur(18px);
             pointer-events: none;
-            z-index: 0;
-            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 3;
+            transition: opacity 0.35s ease;
         }
 
         /* Apple Liquid Glass */
@@ -158,7 +118,7 @@
             inset: 0;
             display: none;
             flex-direction: column;
-            z-index: 2;
+            z-index: 6;
             background-color: transparent;
             will-change: transform;
         }
@@ -200,8 +160,8 @@
         }
 
         .glass-circle-btn {
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -247,8 +207,8 @@
         }
 
         .profile-circle {
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             padding: 2px;
             cursor: pointer;
@@ -265,14 +225,14 @@
         }
 
         /* ==========================================================================
-           CUSTOM ICON IMAGES FROM ROOT DIRECTORY & MICRO-ANIMATIONS
+           CUSTOM ICON IMAGES (увеличены в 1.25 раза) & MICRO-ANIMATIONS
            ========================================================================== */
         .icon-img-wrap {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 22px;
-            height: 22px;
+            width: 27.5px;
+            height: 27.5px;
             transform-style: preserve-3d;
         }
         .icon-img-wrap img {
@@ -394,17 +354,16 @@
             font-weight: 600;
         }
 
-        /* 3D Diamond Stage & Hero Title */
+        /* 3D Diamond Stage — строго по центру, неподвижно при открытии клавиатуры */
         #diamond-stage {
             position: fixed;
             inset: 0;
-            z-index: 1;
+            z-index: 4;
             pointer-events: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: opacity 0.45s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-            transform: translateY(calc(var(--kb-offset) * -0.32));
+            transition: opacity 0.35s ease;
         }
 
         #diamond-canvas {
@@ -413,24 +372,25 @@
             display: block;
         }
 
+        /* Надпись чуть ниже середины экрана, более толстым шрифтом, неподвижна при клавиатуре */
         .hero-under-diamond {
             position: fixed;
-            top: 53.5%;
+            top: 59%;
             left: 50%;
-            transform: translate(-50%, calc(var(--kb-offset) * -0.32));
+            transform: translateX(-50%);
             pointer-events: none;
-            z-index: 5;
-            transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 7;
+            transition: opacity 0.32s ease;
             width: 100%;
             text-align: center;
         }
 
         .hero-title {
-            font-size: 17px;
-            font-weight: 500;
-            letter-spacing: -0.01em;
-            color: rgba(255, 255, 255, 0.94);
-            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88);
         }
 
         /* Templates Grid View */
@@ -477,7 +437,7 @@
             overflow: hidden;
         }
 
-        /* Bottom Dock */
+        /* Bottom Dock — при появлении клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История */
         .bottom-dock {
             position: fixed;
             left: 0;
@@ -489,7 +449,7 @@
             gap: 10px;
             z-index: 30;
             transform: translateY(calc(var(--kb-offset) * -1));
-            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
         }
 
         .action-controls-row {
@@ -497,7 +457,7 @@
             align-items: flex-end;
             justify-content: space-between;
             position: relative;
-            min-height: 40px;
+            min-height: 42px;
         }
 
         /* Attached Thumbnails Bar */
@@ -635,8 +595,8 @@
         }
 
         .history-btn {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -651,9 +611,9 @@
             gap: 8px;
             padding: 6px 10px 6px 14px;
             border-radius: 9999px;
-            min-height: 52px;
-            background: linear-gradient(165deg, rgba(255, 255, 255, 0.13) 0%, rgba(147, 197, 253, 0.06) 50%, rgba(255, 255, 255, 0.09) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            min-height: 54px;
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(147, 197, 253, 0.08) 50%, rgba(255, 255, 255, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.26);
             box-shadow:
                 0 10px 30px rgba(0, 0, 0, 0.55),
                 inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
@@ -663,7 +623,7 @@
         }
 
         .attach-plain-btn {
-            width: 28px;
+            width: 30px;
             height: 36px;
             display: flex;
             align-items: center;
@@ -692,13 +652,13 @@
         }
 
         .prompt-field::placeholder {
-            color: rgba(255, 255, 255, 0.58);
+            color: rgba(255, 255, 255, 0.62);
             font-weight: 400;
         }
 
         .voice-btn {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -759,7 +719,7 @@
             position: absolute;
             bottom: calc(28px + var(--safe-bottom));
             font-size: 12px;
-            color: rgba(201, 231, 255, 0.8);
+            color: rgba(201, 231, 255, 0.85);
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
             letter-spacing: 0.02em;
             pointer-events: none;
@@ -914,15 +874,12 @@
     </style>
 </head>
 <body>
+    <!-- Свечение за алмазом и градиент снизу под строкой ввода -->
     <div class="ambient-center-glow" id="center-glow"></div>
-    <div class="ambient-bottom-aura" id="bottom-glow">
-        <div class="aura-blob aura-blob-1"></div>
-        <div class="aura-blob aura-blob-2"></div>
-        <div class="aura-blob aura-blob-3"></div>
-    </div>
+    <div class="ambient-bottom-aura" id="bottom-glow"></div>
     <div id="toast-msg" class="liquid-glass liquid-toast">Уведомление</div>
 
-    <!-- 3D STAGE (diamond.glb + roughdiamon.glb + UnrealBloom блики) -->
+    <!-- 3D DIAMOND CANVAS (Собственная процедурная 3D-модель огранённого и необработанного алмаза) -->
     <div id="diamond-stage">
         <canvas id="diamond-canvas"></canvas>
     </div>
@@ -932,7 +889,7 @@
         <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
         <div class="top-header">
             <div class="top-row">
-                <!-- Переключатель режима: video.png / photo.png из корневой папки -->
+                <!-- Переключатель режима: video.png / photo.png (увеличены в 1.25 раза) -->
                 <div id="video-mode-btn" class="mode-toggle-group" onclick="toggleGenerationMode()">
                     <div class="liquid-glass glass-circle-btn">
                         <div id="icon-mode-video" class="icon-img-wrap">
@@ -945,20 +902,19 @@
                     <span id="mode-toggle-label" class="outside-label">Генерация видео</span>
                 </div>
 
-                <!-- Правая группа: Баланс (token.png) и Аватар профиля -->
+                <!-- Правая группа: Баланс (token.png в 1.25x) и Аватар профиля -->
                 <div class="top-right-group">
                     <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                         <div class="balance-plus">+</div>
-                        <div id="icon-balance-token" class="icon-img-wrap" style="width: 19px; height: 19px;">
+                        <div id="icon-balance-token" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
                             <img src="token.png" alt="Token">
                         </div>
                         <span id="token-balance" style="font-size: 14px; font-weight: 600; color: #ffffff;">--</span>
                     </div>
 
-                    <!-- Аватар профиля -->
                     <div class="liquid-glass profile-circle" id="profile-btn-wrap" onclick="handleProfileClick()">
                         <img id="tg-user-avatar" src="" alt="Profile" style="display:none;">
-                        <svg id="tg-default-avatar" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <svg id="tg-default-avatar" width="26" height="26" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="10" fill="#4D85F2"/>
                             <circle cx="12" cy="12" r="7.6" fill="#8BB5FF"/>
                             <circle cx="12" cy="9.6" r="3.1" fill="#E3EEFF"/>
@@ -978,7 +934,7 @@
             </div>
         </div>
 
-        <!-- НАДПИСЬ ПРЯМО ПОД АЛМАЗОМ -->
+        <!-- НАДПИСЬ ЧУТЬ НИЖЕ СЕРЕДИНЫ И БОЛЕЕ ТОЛСТЫМ ШРИФТОМ -->
         <div class="hero-under-diamond" id="center-hero">
             <div class="hero-title" id="hero-title">Какое фото создадим?</div>
         </div>
@@ -986,14 +942,13 @@
         <!-- СПИСОК ШАБЛОНОВ -->
         <div id="templates-view"></div>
 
-        <!-- НИЖНИЙ ДОК -->
+        <!-- НИЖНИЙ ДОК (поднимается при клавиатуре только строка ввода + Формат + История) -->
         <div class="bottom-dock" id="bottom-dock">
-            <!-- Ряд кнопок: Формат (formats.png) и История (history.png) -->
             <div class="action-controls-row">
                 <div class="format-wrapper" id="format-wrapper">
                     <div class="format-trigger-group" onclick="toggleFormatMenu(event)">
                         <div class="liquid-glass glass-circle-btn">
-                            <div id="icon-format-trigger" class="icon-img-wrap" style="width: 19px; height: 19px;">
+                            <div id="icon-format-trigger" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
                                 <img src="formats.png" alt="Formats">
                             </div>
                         </div>
@@ -1028,9 +983,9 @@
                     </div>
                 </div>
 
-                <!-- Кнопка История (history.png) -->
+                <!-- Кнопка История (history.png в 1.25x) -->
                 <div class="liquid-glass history-btn" onclick="openHistoryScreen()">
-                    <div id="icon-history-btn" class="icon-img-wrap" style="width: 21px; height: 21px;">
+                    <div id="icon-history-btn" class="icon-img-wrap" style="width: 26.25px; height: 26.25px;">
                         <img src="history.png" alt="History">
                     </div>
                 </div>
@@ -1041,9 +996,9 @@
 
             <!-- Нижняя Liquid Glass строка ввода -->
             <div class="input-bar-container">
-                <!-- plus.png из корневой папки -->
+                <!-- plus.png в 1.25x -->
                 <div class="attach-plain-btn" onclick="triggerGallerySelect()">
-                    <div id="icon-plus-btn" class="icon-img-wrap" style="width: 19px; height: 19px;">
+                    <div id="icon-plus-btn" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
                         <img src="plus.png" alt="+">
                     </div>
                 </div>
@@ -1053,7 +1008,7 @@
 
                 <!-- Голосовой ввод -->
                 <div class="voice-btn" id="voice-trigger-btn" onclick="startVoiceInput()">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <rect x="3" y="10" width="2.2" height="4" rx="1.1" fill="#FFFFFF"/>
                         <rect x="7.2" y="6" width="2.2" height="12" rx="1.1" fill="#93C5FD"/>
                         <rect x="11.4" y="3.5" width="2.2" height="17" rx="1.1" fill="#FFFFFF"/>
@@ -1064,7 +1019,7 @@
 
                 <!-- Кнопка отправки -->
                 <div class="send-token-btn" id="send-prompt-btn" onclick="triggerGeneration(false)">
-                    <img src="token.png" alt="" style="width: 15px; height: 15px; object-fit: contain; filter: brightness(0) invert(1);">
+                    <img src="token.png" alt="" style="width: 18.75px; height: 18.75px; object-fit: contain; filter: brightness(0) invert(1);">
                     <span id="send-cost-label">1</span>
                 </div>
             </div>
@@ -1089,12 +1044,12 @@
             <div class="top-right-group">
                 <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                     <div class="balance-plus">+</div>
-                    <img src="token.png" alt="Token" style="width: 17px; height: 17px; object-fit: contain;">
+                    <img src="token.png" alt="Token" style="width: 21.25px; height: 21.25px; object-fit: contain;">
                     <span id="token-balance-res" style="font-size: 13px; font-weight: 600;">--</span>
                 </div>
-                <div class="liquid-glass profile-circle" style="width: 36px; height: 36px;" onclick="handleProfileClick()">
+                <div class="liquid-glass profile-circle" style="width: 38px; height: 38px;" onclick="handleProfileClick()">
                     <img id="tg-user-avatar-res" src="" alt="Profile" style="display:none;">
-                    <svg id="tg-default-avatar-res" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <svg id="tg-default-avatar-res" width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <circle cx="12" cy="12" r="10" fill="#4D85F2"/>
                         <circle cx="12" cy="12" r="7.6" fill="#8BB5FF"/>
                         <circle cx="12" cy="9.6" r="3.1" fill="#E3EEFF"/>
@@ -1113,7 +1068,7 @@
             </div>
 
             <div class="liquid-glass result-secondary-btn" id="btn-upscale" onclick="triggerGeneration(true)">
-                <img src="token.png" alt="" style="width: 16px; height: 16px; object-fit: contain;">
+                <img src="token.png" alt="" style="width: 20px; height: 20px; object-fit: contain;">
                 <span>Преобразовать в 4K (3 токена)</span>
             </div>
 
@@ -1163,7 +1118,7 @@
             </div>
             <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                 <div class="balance-plus">+</div>
-                <img src="token.png" alt="Token" style="width: 17px; height: 17px; object-fit: contain;">
+                <img src="token.png" alt="Token" style="width: 21.25px; height: 21.25px; object-fit: contain;">
                 <span id="token-balance-hist" style="font-size: 13px; font-weight: 600;">--</span>
             </div>
         </div>
@@ -1237,6 +1192,7 @@
             document.removeEventListener('pointerdown', onFirstGesture);
         }, { once: true });
 
+        // При открытии клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История; всё остальное неподвижно
         const promptInputEl = document.getElementById('prompt-input');
         let baseViewportHeight = window.innerHeight;
 
@@ -1263,8 +1219,8 @@
         }
 
         promptInputEl.addEventListener('focus', () => {
-            setTimeout(syncKeyboardOffset, 60);
-            setTimeout(syncKeyboardOffset, 220);
+            setTimeout(syncKeyboardOffset, 50);
+            setTimeout(syncKeyboardOffset, 200);
         });
 
         promptInputEl.addEventListener('blur', () => {
@@ -1436,8 +1392,26 @@
             setTimeout(() => el.classList.remove(className), duration);
         }
 
+        // Синхронизация видимости центрального свечения за алмазом и нижнего градиента
+        function syncHomeAmbientEffects() {
+            const onMainIdea = document.getElementById('screen-create').classList.contains('active') && currentHomeTab === 'idea';
+            const centerGlow = document.getElementById('center-glow');
+            const bottomGlow = document.getElementById('bottom-glow');
+            if (centerGlow) {
+                centerGlow.style.display = 'block';
+                centerGlow.style.opacity = onMainIdea ? '1' : '0';
+            }
+            if (bottomGlow) {
+                bottomGlow.style.display = 'block';
+                bottomGlow.style.opacity = onMainIdea ? '1' : '0';
+            }
+        }
+
         /* ==========================================================================
-           4. GLTF 3D ENGINE: diamond.glb + roughdiamon.glb + SHARED GLASS/SPARKLE SHADER + BLOOM
+           4. PROCEDURAL REALISTIC 3D DIAMOND & ROUGH STONE ENGINE (THREE.JS)
+              - Уменьшен в 2 раза (scale 0.28), строго по центру (0, 0, 0)
+              - Без боковых наклонов (rotX = 0, rotZ = 0, вращение только вокруг вертикальной оси Y)
+              - Реалистичный стеклянный бриллиант и неровный необработанный камень
            ========================================================================== */
         const DiamondEngine = (() => {
             const canvas = document.getElementById('diamond-canvas');
@@ -1445,19 +1419,17 @@
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.45;
-            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMappingExposure = 1.5;
 
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
-            camera.position.set(0, 0.25, 7.8);
+            camera.position.set(0, 0.18, 7.8);
+            camera.lookAt(0, 0, 0);
 
-            // Студийная HDR-карта высокого контраста для бликов и преломлений на гранях обеих GLB-моделей
-            function createStudioEnvironment() {
+            function createDiamondEnvMap() {
                 const pmrem = new THREE.PMREMGenerator(renderer);
-                pmrem.compileEquirectangularShader();
                 const envScene = new THREE.Scene();
-                envScene.background = new THREE.Color(0x02050D);
+                envScene.background = new THREE.Color(0x020612);
 
                 const addPanel = (color, pos, size, rot) => {
                     const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
@@ -1467,187 +1439,190 @@
                     envScene.add(m);
                 };
 
-                // Контрастные световые полосы и софтбоксы для ярких бликов на гранях
-                addPanel(0xFFFFFF, [0, 9, 2], [14, 2.6], [Math.PI / 2.1, 0, 0]);
-                addPanel(0xFFFFFF, [7.5, 4, 4.5], [1.8, 10], [0, -Math.PI / 3.1, 0.25]);
-                addPanel(0xE0F2FE, [-7.5, 3, 4], [2.0, 10], [0, Math.PI / 3.1, -0.25]);
-                addPanel(0x60A5FA, [4.5, -5.5, 3.5], [5.5, 2.6], [-Math.PI / 2.8, -0.35, 0]);
-                addPanel(0x93C5FD, [-4.5, -4.5, -3.5], [5, 3], [0.35, Math.PI / 1.3, 0]);
-                addPanel(0xFFFFFF, [0, 0.8, -8.5], [9, 1.4], [0, Math.PI, 0]);
-                addPanel(0x2563EB, [0, -8.5, 0], [12, 12], [-Math.PI / 2, 0, 0]);
+                addPanel(0xFFFFFF, [0, 8, 2], [11, 2.8], [Math.PI / 2.2, 0, 0]);
+                addPanel(0xE0F2FE, [6.5, 3, 4], [2.0, 9], [0, -Math.PI / 3.1, 0.2]);
+                addPanel(0x93C5FD, [-6.5, 2.5, 3.5], [2.2, 9], [0, Math.PI / 3.1, -0.2]);
+                addPanel(0x38BDF8, [4, -4.5, 3], [5, 2.5], [-Math.PI / 2.8, -0.35, 0]);
+                addPanel(0x60A5FA, [-4, -3.5, -3.5], [4.5, 3], [0.35, Math.PI / 1.3, 0]);
+                addPanel(0xFFFFFF, [0, 0.5, -7.5], [7, 1.4], [0, Math.PI, 0]);
 
-                const rt = pmrem.fromScene(envScene, 0.012);
+                const rt = pmrem.fromScene(envScene, 0.015);
                 pmrem.dispose();
                 return rt.texture;
             }
-            const studioEnv = createStudioEnvironment();
-            scene.environment = studioEnv;
+            scene.environment = createDiamondEnvMap();
 
-            // Освещение сцены для острых бликов (specular highlights)
-            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 4.2);
-            keyLight.position.set(4.5, 6.5, 5.5);
+            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 3.6);
+            keyLight.position.set(4, 6, 5);
             scene.add(keyLight);
 
-            const rimLight = new THREE.DirectionalLight(0x93C5FD, 3.2);
-            rimLight.position.set(-5.5, 3.5, -4);
+            const rimLight = new THREE.DirectionalLight(0x93C5FD, 2.8);
+            rimLight.position.set(-5, 3, -4);
             scene.add(rimLight);
 
-            const glintLight1 = new THREE.PointLight(0xFFFFFF, 3.2, 18);
-            glintLight1.position.set(-2.4, 3.0, 4.6);
-            scene.add(glintLight1);
+            const glintLight = new THREE.PointLight(0xFFFFFF, 2.4, 16);
+            glintLight.position.set(-2.2, 2.8, 4.5);
+            scene.add(glintLight);
 
-            const glintLight2 = new THREE.PointLight(0xBAE6FD, 2.4, 18);
-            glintLight2.position.set(2.8, -1.8, 4.2);
-            scene.add(glintLight2);
+            // Единая геометрия 57-гранного Round Brilliant Cut + морфинг в реалистичный необработанный камень
+            function buildMorphableDiamondGeometry() {
+                const segments = 16;
+                const tableR = 0.54;
+                const starR = 0.76;
+                const crownR = 1.0;
+                const girdleTop = 0.045;
+                const girdleBot = -0.045;
+                const crownH = 0.34;
+                const lowerGirdleH = -0.52;
+                const pavilionH = -1.14;
 
-            // Post-processing UnrealBloomPass для реального сияния бликов на острых гранях
-            let composer = null;
-            let bloomPass = null;
-            try {
-                if (typeof THREE.EffectComposer !== 'undefined' && typeof THREE.UnrealBloomPass !== 'undefined') {
-                    composer = new THREE.EffectComposer(renderer);
-                    const renderPass = new THREE.RenderPass(scene, camera);
-                    renderPass.clearAlpha = 0;
-                    composer.addPass(renderPass);
+                const cutVerts = [];
+                const addTri = (a, b, c) => {
+                    cutVerts.push(a.clone(), b.clone(), c.clone());
+                };
 
-                    bloomPass = new THREE.UnrealBloomPass(
-                        new THREE.Vector2(window.innerWidth, window.innerHeight),
-                        0.42, // сила свечения бликов
-                        0.55, // радиус рассеивания
-                        0.82  // порог яркости (срабатывает только на ярких бликах граней)
-                    );
-                    composer.addPass(bloomPass);
+                const tableCenter = new THREE.Vector3(0, crownH, 0);
+                const culet = new THREE.Vector3(0, pavilionH, 0);
+
+                for (let i = 0; i < segments; i++) {
+                    const a0 = (i / segments) * Math.PI * 2;
+                    const a1 = ((i + 1) / segments) * Math.PI * 2;
+                    const aMid = (a0 + a1) * 0.5;
+                    const aQ1 = a0 + (a1 - a0) * 0.25;
+                    const aQ3 = a0 + (a1 - a0) * 0.75;
+
+                    const t0 = new THREE.Vector3(Math.cos(a0) * tableR, crownH, Math.sin(a0) * tableR);
+                    const t1 = new THREE.Vector3(Math.cos(a1) * tableR, crownH, Math.sin(a1) * tableR);
+                    const stMid = new THREE.Vector3(Math.cos(aMid) * starR, crownH * 0.62, Math.sin(aMid) * starR);
+
+                    const gTop0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleTop, Math.sin(a0) * crownR);
+                    const gTopQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.008), girdleTop, Math.sin(aQ1) * (crownR * 1.008));
+                    const gTopMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleTop, Math.sin(aMid) * (crownR * 1.012));
+                    const gTopQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.008), girdleTop, Math.sin(aQ3) * (crownR * 1.008));
+                    const gTop1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleTop, Math.sin(a1) * crownR);
+
+                    const gBot0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleBot, Math.sin(a0) * crownR);
+                    const gBotQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.008), girdleBot, Math.sin(aQ1) * (crownR * 1.008));
+                    const gBotMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleBot, Math.sin(aMid) * (crownR * 1.012));
+                    const gBotQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.008), girdleBot, Math.sin(aQ3) * (crownR * 1.008));
+                    const gBot1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleBot, Math.sin(a1) * crownR);
+
+                    const pMid = new THREE.Vector3(Math.cos(aMid) * 0.56, lowerGirdleH, Math.sin(aMid) * 0.56);
+
+                    addTri(tableCenter, t1, t0);
+                    addTri(t0, t1, stMid);
+                    addTri(t0, stMid, gTopQ1);
+                    addTri(t0, gTopQ1, gTop0);
+                    addTri(stMid, gTopMid, gTopQ1);
+                    addTri(stMid, gTopQ3, gTopMid);
+                    addTri(t1, gTopQ3, stMid);
+                    addTri(t1, gTop1, gTopQ3);
+
+                    addTri(gTop0, gTopQ1, gBotQ1); addTri(gTop0, gBotQ1, gBot0);
+                    addTri(gTopQ1, gTopMid, gBotMid); addTri(gTopQ1, gBotMid, gBotQ1);
+                    addTri(gTopMid, gTopQ3, gBotQ3); addTri(gTopMid, gBotQ3, gBotMid);
+                    addTri(gTopQ3, gTop1, gBot1); addTri(gTopQ3, gBot1, gBotQ3);
+
+                    addTri(gBot0, gBotQ1, pMid);
+                    addTri(gBotQ1, gBotMid, pMid);
+                    addTri(gBotMid, gBotQ3, pMid);
+                    addTri(gBotQ3, gBot1, pMid);
+                    addTri(gBot0, pMid, culet);
+                    addTri(pMid, gBot1, culet);
                 }
-            } catch (e) {
-                composer = null;
-            }
 
-            // Единый физический материал бриллианта (переносим его и на diamond.glb, и на roughdiamon.glb!)
-            function createCutDiamondMaterial() {
-                return new THREE.MeshPhysicalMaterial({
-                    color: 0xF0F8FF,
-                    metalness: 0.08,
-                    roughness: 0.02,
-                    transmission: 0.92,
-                    thickness: 2.2,
-                    ior: 2.417,
-                    reflectivity: 1.0,
-                    envMap: studioEnv,
-                    envMapIntensity: 2.4,
-                    iridescence: 0.92,
-                    iridescenceIOR: 1.95,
-                    iridescenceThicknessRange: [150, 520],
-                    clearcoat: 1.0,
-                    clearcoatRoughness: 0.015,
-                    flatShading: true,
-                    transparent: true,
-                    opacity: 1.0,
-                    side: THREE.DoubleSide
-                });
-            }
+                const geom = new THREE.BufferGeometry();
+                const posArr = new Float32Array(cutVerts.length * 3);
+                const roughArr = new Float32Array(cutVerts.length * 3);
 
-            // Клонируем тот же алмазный материал для roughdiamon.glb, сохраняя нормали камня и добавляя кристаллическую шероховатость
-            function createRoughDiamondMaterial(sourceNormalMap = null) {
-                const mat = createCutDiamondMaterial().clone();
-                mat.color.setHex(0xDCEEFF);
-                mat.roughness = 0.24;
-                mat.transmission = 0.78;
-                mat.thickness = 2.6;
-                mat.envMapIntensity = 2.1;
-                mat.iridescence = 0.65;
-                mat.clearcoat = 0.85;
-                mat.clearcoatRoughness = 0.18;
-                mat.flatShading = false;
-                if (sourceNormalMap) {
-                    mat.normalMap = sourceNormalMap;
-                    mat.normalScale = new THREE.Vector2(0.45, 0.45);
-                }
-                return mat;
-            }
+                cutVerts.forEach((v, idx) => {
+                    posArr[idx * 3] = v.x;
+                    posArr[idx * 3 + 1] = v.y;
+                    posArr[idx * 3 + 2] = v.z;
 
-            const cutDiamondMat = createCutDiamondMaterial();
-            const roughDiamondMat = createRoughDiamondMaterial();
+                    // Реалистичная форма природного необработанного кристалла со сколами и неровными гранями
+                    const angle = Math.atan2(v.z, v.x);
+                    const lump1 = Math.sin(angle * 3.0 + v.y * 2.5) * 0.28;
+                    const lump2 = Math.cos(angle * 5.0 - v.y * 3.8) * 0.19;
+                    const ridge = Math.sin(v.x * 4.4 + v.z * 4.1) * 0.16;
 
-            // Группа-контейнер для обеих моделей
-            const modelRoot = new THREE.Group();
-            modelRoot.position.set(0, 0.62, 0);
-            scene.add(modelRoot);
+                    const topBulge = v.y > 0.2 ? (0.34 + 0.18 * Math.cos(angle * 2.0)) : 0;
+                    const bottomBlunt = v.y < -0.7 ? (0.46 + 0.15 * Math.sin(angle * 3.0)) : 0;
 
-            const cutHolder = new THREE.Group();
-            const roughHolder = new THREE.Group();
-            roughHolder.visible = false;
-            roughHolder.scale.set(0.001, 0.001, 0.001);
-            modelRoot.add(cutHolder);
-            modelRoot.add(roughHolder);
-
-            // Нормализация размера и центрирование любой загруженной GLB модели под единый масштаб (radius ~ 1.05)
-            function normalizeAndCenterModel(obj, targetRadius = 1.05) {
-                obj.updateMatrixWorld(true);
-                const box = new THREE.Box3().setFromObject(obj);
-                const center = box.getCenter(new THREE.Vector3());
-                const size = box.getSize(new THREE.Vector3());
-                const maxDim = Math.max(size.x, size.y, size.z) || 1;
-                const scaleFactor = (targetRadius * 2) / maxDim;
-
-                const wrapper = new THREE.Group();
-                obj.position.sub(center);
-                wrapper.add(obj);
-                wrapper.scale.setScalar(scaleFactor);
-                return wrapper;
-            }
-
-            // Резервная процедурная геометрия на случай, если GLB ещё не загрузился
-            function buildFallbackDiamond() {
-                const geom = new THREE.OctahedronGeometry(0.95, 1);
-                const mesh = new THREE.Mesh(geom, cutDiamondMat);
-                return mesh;
-            }
-
-            const fallbackMesh = buildFallbackDiamond();
-            cutHolder.add(fallbackMesh);
-
-            // Загрузка diamond.glb и roughdiamon.glb из корневой папки
-            if (typeof THREE.GLTFLoader !== 'undefined') {
-                const loader = new THREE.GLTFLoader();
-
-                // 1. Загружаем обработанный алмаз: diamond.glb
-                loader.load('diamond.glb', (gltf) => {
-                    cutHolder.remove(fallbackMesh);
-                    const model = gltf.scene;
-                    model.traverse((child) => {
-                        if (child.isMesh) {
-                            child.material = cutDiamondMat;
-                            child.castShadow = false;
-                            child.receiveShadow = false;
-                        }
-                    });
-                    const normalized = normalizeAndCenterModel(model, 1.05);
-                    cutHolder.add(normalized);
-                }, undefined, (err) => {
-                    console.warn('Не удалось загрузить diamond.glb, используется резервная модель:', err);
+                    const radialScale = 1.08 + lump1 + lump2;
+                    roughArr[idx * 3] = v.x * radialScale + ridge;
+                    roughArr[idx * 3 + 1] = (v.y + 0.26) * 1.12 + topBulge + bottomBlunt + lump2 * 0.6;
+                    roughArr[idx * 3 + 2] = v.z * radialScale - ridge * 0.8;
                 });
 
-                // 2. Загружаем необработанный алмаз: roughdiamon.glb и переносим на него материал/текстуру алмаза
-                loader.load('roughdiamon.glb', (gltf) => {
-                    const model = gltf.scene;
-                    model.traverse((child) => {
-                        if (child.isMesh) {
-                            // Сохраняем карту нормалей рельефа камня, если она есть в roughdiamon.glb, но накладываем стеклянно-алмазный шейдер
-                            const existingNormal = child.material?.normalMap || null;
-                            const clonedMat = createRoughDiamondMaterial(existingNormal);
-                            roughDiamondMat.copy(clonedMat);
-                            child.material = roughDiamondMat;
-                        }
-                    });
-                    const normalized = normalizeAndCenterModel(model, 1.14);
-                    roughHolder.add(normalized);
-                }, undefined, (err) => {
-                    console.warn('Не удалось загрузить roughdiamon.glb:', err);
-                });
+                geom.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+                geom.userData = { cutArr: new Float32Array(posArr), roughArr: roughArr };
+                geom.computeVertexNormals();
+                return geom;
             }
+
+            const diamondGroup = new THREE.Group();
+            // В 2 раза меньше предыдущего (0.56 -> 0.29) и строго по центру экрана (0, 0, 0)
+            diamondGroup.scale.set(0.29, 0.29, 0.29);
+            diamondGroup.position.set(0, 0, 0);
+            scene.add(diamondGroup);
+
+            const diamondGeom = buildMorphableDiamondGeometry();
+
+            const innerCoreMat = new THREE.MeshPhysicalMaterial({
+                color: 0xBAE6FD,
+                metalness: 0.06,
+                roughness: 0.015,
+                transmission: 0.95,
+                thickness: 2.6,
+                ior: 2.417,
+                reflectivity: 1.0,
+                iridescence: 0.95,
+                iridescenceIOR: 2.15,
+                iridescenceThicknessRange: [160, 560],
+                flatShading: true,
+                side: THREE.BackSide,
+                transparent: true,
+                opacity: 0.84
+            });
+
+            const outerShellMat = new THREE.MeshPhysicalMaterial({
+                color: 0xFFFFFF,
+                metalness: 0.12,
+                roughness: 0.015,
+                transmission: 0.9,
+                thickness: 1.8,
+                ior: 2.417,
+                reflectivity: 1.0,
+                iridescence: 0.75,
+                iridescenceIOR: 1.85,
+                iridescenceThicknessRange: [140, 460],
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.01,
+                flatShading: true,
+                side: THREE.FrontSide,
+                transparent: true,
+                opacity: 0.95
+            });
+
+            const edgesGeo = new THREE.EdgesGeometry(diamondGeom, 12);
+            const edgesMat = new THREE.LineBasicMaterial({
+                color: 0xE0F2FE,
+                transparent: true,
+                opacity: 0.36
+            });
+            const facetEdges = new THREE.LineSegments(edgesGeo, edgesMat);
+
+            const innerMesh = new THREE.Mesh(diamondGeom, innerCoreMat);
+            innerMesh.scale.set(0.965, 0.965, 0.965);
+            const outerMesh = new THREE.Mesh(diamondGeom, outerShellMat);
+
+            diamondGroup.add(innerMesh);
+            diamondGroup.add(outerMesh);
+            diamondGroup.add(facetEdges);
 
             /* ======================================================================
-               РЕАЛИСТИЧНЫЕ 3D ИНСТРУМЕНТЫ ОГРАНКИ (НАПИЛЬНИК, РЕЗАК, МОЛОТОК + ДОЛОТО)
+               РЕАЛИСТИЧНЫЕ 3D ИНСТРУМЕНТЫ ОГРАНКИ (ПОД МАСШТАБ ЦЕНТРАЛЬНОГО АЛМАЗА)
                ====================================================================== */
             function createFileTexture() {
                 const c = document.createElement('canvas');
@@ -1691,8 +1666,8 @@
             const brassFerruleMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, metalness: 0.9, roughness: 0.2 });
 
             const toolsGroup = new THREE.Group();
-            toolsGroup.scale.set(0.62, 0.62, 0.62);
-            toolsGroup.position.set(0, 0.28, 0);
+            toolsGroup.scale.set(0.36, 0.36, 0.36);
+            toolsGroup.position.set(0, 0, 0);
             scene.add(toolsGroup);
 
             const fileTool = new THREE.Group();
@@ -1739,8 +1714,8 @@
             hammerTool.visible = false;
             toolsGroup.add(hammerTool);
 
-            const shardCount = 32;
-            const shardGeo = new THREE.OctahedronGeometry(0.026, 0);
+            const shardCount = 28;
+            const shardGeo = new THREE.OctahedronGeometry(0.016, 0);
             const shardMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.9 });
             const shards = [];
             for (let i = 0; i < shardCount; i++) {
@@ -1759,9 +1734,9 @@
                         s.visible = true;
                         s.position.copy(origin);
                         s.userData.vel.set(
-                            (Math.random() - 0.5) * 2.4,
-                            (Math.random() * 1.4) + 0.3,
-                            (Math.random() - 0.5) * 2.4
+                            (Math.random() - 0.5) * 1.4,
+                            (Math.random() * 0.9) + 0.2,
+                            (Math.random() - 0.5) * 1.4
                         );
                         s.userData.life = 1.0;
                         spawned++;
@@ -1769,50 +1744,31 @@
                 }
             }
 
-            let state = 'idle'; // 'idle' | 'crafting' | 'finishing'
-            let morphBlend = 0; // 0 = diamond.glb, 1 = roughdiamon.glb
+            let state = 'idle';
+            let morphFactor = 0;
             let craftTimer = 0;
             let onFinishCallback = null;
             const clock = new THREE.Clock();
 
-            // Плавный морф-кроссфейд + встречающееся вращение между diamond.glb и roughdiamon.glb
-            function updateModelTransition(blend) {
-                const t = blend * blend * (3 - 2 * blend); // smoothstep
+            function applyMorphGeometry(factor) {
+                const posAttr = diamondGeom.attributes.position;
+                const arr = posAttr.array;
+                const cutArr = diamondGeom.userData.cutArr;
+                const roughArr = diamondGeom.userData.roughArr;
 
-                if (t <= 0.001) {
-                    cutHolder.visible = true;
-                    cutHolder.scale.setScalar(1);
-                    cutHolder.rotation.y = 0;
-                    cutDiamondMat.opacity = 1;
-
-                    roughHolder.visible = false;
-                    roughHolder.scale.setScalar(0.001);
-                    roughDiamondMat.opacity = 0;
-                } else if (t >= 0.999) {
-                    cutHolder.visible = false;
-                    cutHolder.scale.setScalar(0.001);
-                    cutDiamondMat.opacity = 0;
-
-                    roughHolder.visible = true;
-                    roughHolder.scale.setScalar(1);
-                    roughHolder.rotation.y = 0;
-                    roughDiamondMat.opacity = 1;
-                } else {
-                    cutHolder.visible = true;
-                    roughHolder.visible = true;
-
-                    // Плавное "раздутие" из огранённого в необработанный с лёгким скручиванием и вспышкой блика
-                    const cutScale = 1.0 + t * 0.18;
-                    const roughScale = 0.84 + t * 0.16;
-
-                    cutHolder.scale.setScalar(cutScale);
-                    cutHolder.rotation.y = t * 0.65;
-                    cutDiamondMat.opacity = 1.0 - t;
-
-                    roughHolder.scale.setScalar(roughScale);
-                    roughHolder.rotation.y = -(1.0 - t) * 0.65;
-                    roughDiamondMat.opacity = t;
+                const f = factor * factor * (3 - 2 * factor);
+                for (let i = 0; i < arr.length; i++) {
+                    arr[i] = cutArr[i] + (roughArr[i] - cutArr[i]) * f;
                 }
+                posAttr.needsUpdate = true;
+                diamondGeom.computeVertexNormals();
+
+                facetEdges.visible = f < 0.15;
+                edgesMat.opacity = 0.36 * (1 - f * 6);
+                outerShellMat.roughness = 0.015 + f * 0.38;
+                innerCoreMat.roughness = 0.015 + f * 0.34;
+                outerShellMat.transmission = 0.9 - f * 0.28;
+                outerShellMat.color.setHex(f > 0.5 ? 0xD8E8F8 : 0xFFFFFF);
             }
 
             function startCrafting() {
@@ -1831,13 +1787,14 @@
 
             function resetToIdle() {
                 state = 'idle';
-                morphBlend = 0;
-                updateModelTransition(0);
+                morphFactor = 0;
+                applyMorphGeometry(0);
                 fileTool.visible = false;
                 cutterTool.visible = false;
                 chiselTool.visible = false;
                 hammerTool.visible = false;
-                modelRoot.position.set(0, 0.62, 0);
+                diamondGroup.position.set(0, 0, 0);
+                diamondGroup.rotation.set(0, diamondGroup.rotation.y, 0);
             }
 
             function lerpTool(obj, targetPos, targetRot, speed) {
@@ -1852,49 +1809,48 @@
                 const dt = Math.min(clock.getDelta(), 0.05);
                 const t = clock.getElapsedTime();
 
-                // Динамическое покачивание источников бликов для живой игры граней
-                glintLight1.position.x = Math.sin(t * 1.1) * 3.2;
-                glintLight1.position.y = 2.6 + Math.cos(t * 0.9) * 0.8;
-                glintLight2.position.x = Math.cos(t * 0.8) * 3.0;
+                glintLight.position.x = Math.sin(t * 1.1) * 2.8;
+                glintLight.position.y = 2.4 + Math.cos(t * 0.9) * 0.6;
 
                 if (state === 'idle') {
-                    modelRoot.rotation.y += dt * 0.45;
-                    modelRoot.rotation.x = Math.sin(t * 0.75) * 0.08;
-                    modelRoot.rotation.z = Math.cos(t * 0.55) * 0.04;
-                    modelRoot.position.y = 0.62 + Math.sin(t * 1.35) * 0.045;
+                    // Без боковых наклонов — строго ровное вертикальное вращение вокруг оси Y
+                    diamondGroup.rotation.y += dt * 0.45;
+                    diamondGroup.rotation.x = 0;
+                    diamondGroup.rotation.z = 0;
+                    diamondGroup.position.set(0, Math.sin(t * 1.35) * 0.025, 0);
                 } else if (state === 'crafting') {
                     craftTimer += dt;
 
-                    if (morphBlend < 1) {
-                        morphBlend = Math.min(1, morphBlend + dt * 1.5);
-                        updateModelTransition(morphBlend);
+                    if (morphFactor < 1) {
+                        morphFactor = Math.min(1, morphFactor + dt * 1.45);
+                        applyMorphGeometry(morphFactor);
                     }
 
-                    modelRoot.position.y += (0.28 - modelRoot.position.y) * (dt * 4);
-                    modelRoot.rotation.y += dt * 0.95;
-                    modelRoot.rotation.x = Math.sin(craftTimer * 1.3) * 0.25;
-                    modelRoot.rotation.z = Math.cos(craftTimer * 1.1) * 0.16;
+                    diamondGroup.position.set(0, 0, 0);
+                    diamondGroup.rotation.y += dt * 0.95;
+                    diamondGroup.rotation.x = 0;
+                    diamondGroup.rotation.z = 0;
 
                     const cycle = craftTimer % 6.0;
 
-                    const fileIdlePos = new THREE.Vector3(2.4, 1.35, 0.2);
+                    const fileIdlePos = new THREE.Vector3(2.3, 1.25, 0.2);
                     const fileIdleRot = new THREE.Euler(0.1, 0, 0.45);
 
-                    const cutterIdlePos = new THREE.Vector3(-2.4, 1.4, 0.2);
+                    const cutterIdlePos = new THREE.Vector3(-2.3, 1.3, 0.2);
                     const cutterIdleRot = new THREE.Euler(0.1, 0, -0.5);
 
-                    const chiselIdlePos = new THREE.Vector3(-2.3, -1.1, 0.2);
+                    const chiselIdlePos = new THREE.Vector3(-2.2, -1.0, 0.2);
                     const chiselIdleRot = new THREE.Euler(0, 0, -0.85);
 
-                    const hammerIdlePos = new THREE.Vector3(-2.8, -0.9, 0.2);
+                    const hammerIdlePos = new THREE.Vector3(-2.7, -0.85, 0.2);
                     const hammerIdleRot = new THREE.Euler(0, 0, -0.4);
 
                     if (cycle < 2.2) {
                         const activeWeight = Math.sin((cycle / 2.2) * Math.PI);
-                        const rub = Math.sin(craftTimer * 15) * 0.18 * activeWeight;
+                        const rub = Math.sin(craftTimer * 15) * 0.16 * activeWeight;
 
-                        const workPos = new THREE.Vector3(1.06 + rub * 0.15, 0.22 + rub, 0.35);
-                        const workRot = new THREE.Euler(0.18, 0.1, 0.62);
+                        const workPos = new THREE.Vector3(0.95 + rub * 0.14, 0.05 + rub, 0.3);
+                        const workRot = new THREE.Euler(0.15, 0.1, 0.62);
 
                         const targetPos = fileIdlePos.clone().lerp(workPos, Math.min(1, activeWeight * 1.8));
                         const targetRot = new THREE.Euler(
@@ -1908,15 +1864,15 @@
                         lerpTool(hammerTool, hammerIdlePos, hammerIdleRot, dt * 5);
 
                         if (activeWeight > 0.6 && Math.random() < 0.22) {
-                            spawnShardBurst(new THREE.Vector3(0.45, 0.28, 0.25));
+                            spawnShardBurst(new THREE.Vector3(0.24, 0.02, 0.14));
                         }
                     } else if (cycle < 4.0) {
                         const sub = (cycle - 2.2) / 1.8;
                         const activeWeight = Math.sin(sub * Math.PI);
-                        const sweep = Math.sin(sub * Math.PI * 2) * 0.22 * activeWeight;
+                        const sweep = Math.sin(sub * Math.PI * 2) * 0.2 * activeWeight;
 
-                        const workPos = new THREE.Vector3(-0.96 + sweep * 0.3, 0.42 - sweep * 0.2, 0.42);
-                        const workRot = new THREE.Euler(0.22, -0.15, -0.82);
+                        const workPos = new THREE.Vector3(-0.88 + sweep * 0.25, 0.22 - sweep * 0.18, 0.35);
+                        const workRot = new THREE.Euler(0.18, -0.12, -0.82);
 
                         const targetPos = cutterIdlePos.clone().lerp(workPos, Math.min(1, activeWeight * 1.8));
                         const targetRot = new THREE.Euler(
@@ -1930,19 +1886,19 @@
                         lerpTool(hammerTool, hammerIdlePos, hammerIdleRot, dt * 5);
 
                         if (activeWeight > 0.6 && Math.random() < 0.25) {
-                            spawnShardBurst(new THREE.Vector3(-0.38, 0.32, 0.3));
+                            spawnShardBurst(new THREE.Vector3(-0.22, 0.06, 0.16));
                         }
                     } else {
                         const sub = (cycle - 4.0) / 2.0;
                         const activeWeight = Math.sin(sub * Math.PI);
                         const blend = Math.min(1, activeWeight * 1.8);
 
-                        const chiselWorkPos = new THREE.Vector3(-0.96, -0.05, 0.38);
-                        const chiselWorkRot = new THREE.Euler(0.12, 0, -1.02);
+                        const chiselWorkPos = new THREE.Vector3(-0.88, -0.15, 0.32);
+                        const chiselWorkRot = new THREE.Euler(0.1, 0, -1.02);
 
                         const strike = Math.sin(craftTimer * 12) * activeWeight;
-                        const hammerWorkPos = new THREE.Vector3(-1.46 + Math.max(0, strike) * 0.14, 0.12, 0.38);
-                        const hammerWorkRot = new THREE.Euler(0.12, 0, -0.45 - Math.max(0, strike) * 0.38);
+                        const hammerWorkPos = new THREE.Vector3(-1.35 + Math.max(0, strike) * 0.14, 0.02, 0.32);
+                        const hammerWorkRot = new THREE.Euler(0.1, 0, -0.45 - Math.max(0, strike) * 0.38);
 
                         lerpTool(chiselTool, chiselIdlePos.clone().lerp(chiselWorkPos, blend), new THREE.Euler(
                             chiselIdleRot.x + (chiselWorkRot.x - chiselIdleRot.x) * blend,
@@ -1960,7 +1916,7 @@
                         lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
 
                         if (activeWeight > 0.65 && strike > 0.7 && Math.random() < 0.45) {
-                            spawnShardBurst(new THREE.Vector3(-0.4, 0.14, 0.32));
+                            spawnShardBurst(new THREE.Vector3(-0.22, -0.05, 0.16));
                         }
                     }
                 } else if (state === 'finishing') {
@@ -1969,12 +1925,14 @@
                     lerpTool(chiselTool, new THREE.Vector3(-3.5, -2.0, 0), new THREE.Euler(0, 0, -0.8), dt * 7);
                     lerpTool(hammerTool, new THREE.Vector3(-3.8, -1.8, 0), new THREE.Euler(0, 0, -0.3), dt * 7);
 
-                    morphBlend = Math.max(0, morphBlend - dt * 1.9);
-                    updateModelTransition(morphBlend);
-                    modelRoot.rotation.y += dt * 1.8;
-                    modelRoot.position.y += (0.62 - modelRoot.position.y) * (dt * 5);
+                    morphFactor = Math.max(0, morphFactor - dt * 1.9);
+                    applyMorphGeometry(morphFactor);
+                    diamondGroup.rotation.y += dt * 1.8;
+                    diamondGroup.rotation.x = 0;
+                    diamondGroup.rotation.z = 0;
+                    diamondGroup.position.set(0, 0, 0);
 
-                    if (morphBlend <= 0.005) {
+                    if (morphFactor <= 0.005) {
                         const cb = onFinishCallback;
                         resetToIdle();
                         if (cb) cb();
@@ -1984,7 +1942,7 @@
                 shards.forEach(s => {
                     if (s.userData.life > 0) {
                         s.position.addScaledVector(s.userData.vel, dt);
-                        s.userData.vel.y -= 3.8 * dt;
+                        s.userData.vel.y -= 2.6 * dt;
                         s.rotation.x += dt * 7;
                         s.rotation.y += dt * 7;
                         s.userData.life -= dt * 1.7;
@@ -1994,11 +1952,7 @@
                     }
                 });
 
-                if (composer) {
-                    composer.render();
-                } else {
-                    renderer.render(scene, camera);
-                }
+                renderer.render(scene, camera);
             }
             animate();
 
@@ -2006,9 +1960,6 @@
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
                 renderer.setSize(window.innerWidth, window.innerHeight);
-                if (composer) {
-                    composer.setSize(window.innerWidth, window.innerHeight);
-                }
             });
 
             return { startCrafting, finishCrafting, resetToIdle };
@@ -2065,7 +2016,7 @@
                 card.className = 'liquid-glass template-card';
                 card.innerHTML = `
                     <div class="template-preview" style="background: ${tpl.grad};">
-                        <img src="token.png" alt="" style="width: 28px; height: 28px; object-fit: contain;">
+                        <img src="token.png" alt="" style="width: 34px; height: 34px; object-fit: contain;">
                     </div>
                     <div>
                         <div style="font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 3px;">${tpl.title}</div>
@@ -2109,6 +2060,7 @@
                 bottomDock.style.display = 'none';
                 templatesView.classList.add('active');
             }
+            syncHomeAmbientEffects();
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
         }
 
@@ -2233,7 +2185,7 @@
         }
 
         /* ==========================================================================
-           7. ГОЛОСОВОЙ ВВОД
+           7. НАДЁЖНЫЙ ГОЛОСОВОЙ ВВОД (ИСПРАВЛЕНА РАБОТА ЧЕРЕЗ РАЗ В WEBVIEW)
            ========================================================================== */
         let voiceAnimId = null;
         let audioCtx = null;
@@ -2241,62 +2193,130 @@
         let mediaStream = null;
         let recognition = null;
         let isVoiceActive = false;
+        let voiceSessionToken = 0;
         let voiceBaseText = '';
-        let voiceFinalBuffer = '';
+        let voiceCommittedText = '';
+        let voiceWatchdogTimer = null;
+        let lastSpeechActivityAt = 0;
 
-        function initSpeechEngine() {
+        function teardownSpeechRecognition() {
+            if (voiceWatchdogTimer) {
+                clearInterval(voiceWatchdogTimer);
+                voiceWatchdogTimer = null;
+            }
+            if (recognition) {
+                try {
+                    recognition.onstart = null;
+                    recognition.onresult = null;
+                    recognition.onerror = null;
+                    recognition.onend = null;
+                    recognition.abort();
+                } catch (e) {}
+                recognition = null;
+            }
+        }
+
+        function spawnSpeechRecognition(sessionToken) {
+            if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) return null;
+            if (!SpeechRec) return;
+
+            teardownSpeechRecognition();
 
             const rec = new SpeechRec();
             rec.lang = 'ru-RU';
             rec.interimResults = true;
-            rec.continuous = true;
+            rec.continuous = false; // В мобильном Safari/Telegram WebView continuous=false с циклом перезапуска работает в разы стабильнее и не зависает после 2-го раза
             rec.maxAlternatives = 1;
 
+            let sessionInterim = '';
+
+            rec.onstart = () => {
+                lastSpeechActivityAt = Date.now();
+            };
+
             rec.onresult = (event) => {
+                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
+                lastSpeechActivityAt = Date.now();
                 let interim = '';
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const part = event.results[i][0].transcript;
+                    const text = (event.results[i][0]?.transcript || '').trim();
+                    if (!text) continue;
                     if (event.results[i].isFinal) {
-                        voiceFinalBuffer += (voiceFinalBuffer ? ' ' : '') + part.trim();
+                        voiceCommittedText = [voiceCommittedText, text].filter(Boolean).join(' ');
+                        sessionInterim = '';
                     } else {
-                        interim += part;
+                        interim = [interim, text].filter(Boolean).join(' ');
                     }
                 }
-                const combined = [voiceBaseText, voiceFinalBuffer, interim.trim()].filter(Boolean).join(' ');
-                promptInput.value = combined;
+                sessionInterim = interim;
+                const fullText = [voiceBaseText, voiceCommittedText, sessionInterim].filter(Boolean).join(' ');
+                promptInput.value = fullText;
                 updateInputState();
             };
 
             rec.onerror = (e) => {
-                if (isVoiceActive && e.error !== 'not-allowed' && e.error !== 'service-not-allowed') {
-                    setTimeout(() => {
-                        if (isVoiceActive) {
-                            try { rec.start(); } catch (err) {}
-                        }
-                    }, 120);
+                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+                    showToast('Нет доступа к микрофону');
+                    stopVoiceInput();
+                    return;
                 }
+                setTimeout(() => {
+                    if (isVoiceActive && sessionToken === voiceSessionToken) {
+                        spawnSpeechRecognition(sessionToken);
+                    }
+                }, 140);
             };
 
             rec.onend = () => {
-                if (isVoiceActive) {
-                    setTimeout(() => {
-                        if (isVoiceActive) {
-                            try { rec.start(); } catch (err) {}
-                        }
-                    }, 100);
+                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
+                // Если осталась нефинализированная фраза при закрытии сессии WebView — фиксируем её
+                if (sessionInterim) {
+                    voiceCommittedText = [voiceCommittedText, sessionInterim].filter(Boolean).join(' ');
+                    sessionInterim = '';
                 }
+                setTimeout(() => {
+                    if (isVoiceActive && sessionToken === voiceSessionToken) {
+                        spawnSpeechRecognition(sessionToken);
+                    }
+                }, 90);
             };
 
-            return rec;
+            recognition = rec;
+            try {
+                rec.start();
+            } catch (e) {
+                setTimeout(() => {
+                    if (isVoiceActive && sessionToken === voiceSessionToken) {
+                        spawnSpeechRecognition(sessionToken);
+                    }
+                }, 180);
+            }
+
+            // Watchdog: если WebView молча завис без onend/onresult больше 4.5 сек — принудительно перезапускаем движок
+            voiceWatchdogTimer = setInterval(() => {
+                if (!isVoiceActive || sessionToken !== voiceSessionToken) {
+                    clearInterval(voiceWatchdogTimer);
+                    voiceWatchdogTimer = null;
+                    return;
+                }
+                if (Date.now() - lastSpeechActivityAt > 4500) {
+                    lastSpeechActivityAt = Date.now();
+                    spawnSpeechRecognition(sessionToken);
+                }
+            }, 1500);
         }
 
         async function startVoiceInput() {
             if (isVoiceActive) return;
             isVoiceActive = true;
+            voiceSessionToken += 1;
+            const currentToken = voiceSessionToken;
+
             voiceBaseText = promptInput.value.trim();
-            voiceFinalBuffer = '';
+            voiceCommittedText = '';
+            lastSpeechActivityAt = Date.now();
 
             document.getElementById('bottom-dock').style.opacity = '0';
             document.getElementById('bottom-dock').style.pointerEvents = 'none';
@@ -2305,39 +2325,30 @@
 
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
 
-            if (recognition) {
-                try { recognition.onend = null; recognition.onerror = null; recognition.abort(); } catch (e) {}
-                recognition = null;
-            }
+            // Сначала запускаем распознавание речи прямо в контексте клика пользователя (важно для iOS Safari / Telegram WebView)
+            spawnSpeechRecognition(currentToken);
 
-            recognition = initSpeechEngine();
-            if (recognition) {
-                try {
-                    recognition.start();
-                } catch (e) {
-                    setTimeout(() => {
-                        if (isVoiceActive && recognition) {
-                            try { recognition.start(); } catch (err) {}
-                        }
-                    }, 150);
-                }
-            }
-
+            // Параллельно подключаем визуализацию волны (не блокируя SpeechRecognition)
             let dataArray = null;
             try {
                 if (mediaStream) {
                     mediaStream.getTracks().forEach(t => t.stop());
+                    mediaStream = null;
                 }
-                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') {
-                    await audioCtx.resume();
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    if (isVoiceActive && currentToken === voiceSessionToken) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        if (audioCtx.state === 'suspended') {
+                            await audioCtx.resume();
+                        }
+                        const source = audioCtx.createMediaStreamSource(mediaStream);
+                        analyser = audioCtx.createAnalyser();
+                        analyser.fftSize = 128;
+                        source.connect(analyser);
+                        dataArray = new Uint8Array(analyser.frequencyBinCount);
+                    }
                 }
-                const source = audioCtx.createMediaStreamSource(mediaStream);
-                analyser = audioCtx.createAnalyser();
-                analyser.fftSize = 128;
-                source.connect(analyser);
-                dataArray = new Uint8Array(analyser.frequencyBinCount);
             } catch (e) {}
 
             const waveCanvas = document.getElementById('voice-wave-canvas');
@@ -2347,7 +2358,7 @@
 
             let phase = 0;
             function drawVoiceWave() {
-                if (!isVoiceActive) return;
+                if (!isVoiceActive || currentToken !== voiceSessionToken) return;
                 voiceAnimId = requestAnimationFrame(drawVoiceWave);
 
                 let energy = 0.14;
@@ -2437,19 +2448,14 @@
         function stopVoiceInput() {
             if (!isVoiceActive) return;
             isVoiceActive = false;
+            voiceSessionToken += 1;
 
             if (voiceAnimId) {
                 cancelAnimationFrame(voiceAnimId);
                 voiceAnimId = null;
             }
-            if (recognition) {
-                try {
-                    recognition.onend = null;
-                    recognition.onerror = null;
-                    recognition.stop();
-                } catch (e) {}
-                recognition = null;
-            }
+            teardownSpeechRecognition();
+
             if (mediaStream) {
                 mediaStream.getTracks().forEach(t => t.stop());
                 mediaStream = null;
@@ -2468,7 +2474,7 @@
         }
 
         /* ==========================================================================
-           8. GENERATION FLOW (diamond.glb <-> roughdiamon.glb + DISSOLVE TO RESULT)
+           8. GENERATION FLOW (3D DIAMOND CRAFTING + DISSOLVE TO RESULT)
            ========================================================================== */
         const DEMO_SAMPLE_IMAGES = {
             portrait: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
@@ -2596,6 +2602,7 @@
             } else {
                 diamondStage.style.opacity = '0';
             }
+            syncHomeAmbientEffects();
         }
 
         function goBackFromResult() {
@@ -2791,6 +2798,7 @@
             });
         })();
 
+        syncHomeAmbientEffects();
         fetchBalance();
     </script>
 </body>
