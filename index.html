@@ -38,7 +38,7 @@
             touch-action: pan-y;
         }
 
-        /* Нижнее сине-голубое свечение и градиент под строкой ввода — всегда активны на главном меню */
+        /* Нижнее сине-голубое свечение под строкой ввода — скрывается при огранке алмаза */
         .ambient-bottom-aura {
             position: fixed;
             bottom: 0;
@@ -63,17 +63,22 @@
             filter: blur(26px);
         }
 
-        /* Свечение строго по центру за алмазом — всегда активно на главном меню */
+        /* Убираем нижний градиент во время генерации (огранки) */
+        body.is-generating .ambient-bottom-aura {
+            opacity: 0 !important;
+        }
+
+        /* Свечение строго по центру за алмазом */
         .ambient-center-glow {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 240px;
-            height: 240px;
+            width: 280px;
+            height: 280px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(147, 197, 253, 0.36) 0%, rgba(56, 130, 246, 0.16) 44%, rgba(0, 0, 0, 0) 72%);
-            filter: blur(18px);
+            background: radial-gradient(circle, rgba(147, 197, 253, 0.38) 0%, rgba(56, 130, 246, 0.16) 44%, rgba(0, 0, 0, 0) 72%);
+            filter: blur(20px);
             pointer-events: none;
             z-index: 3;
             transition: opacity 0.35s ease;
@@ -105,11 +110,6 @@
 
         .liquid-pill {
             border-radius: 9999px;
-            transition: transform 0.18s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-
-        .liquid-pill:active {
-            transform: scale(0.95);
         }
 
         /* Screens & iOS Swipe Back */
@@ -160,14 +160,13 @@
         }
 
         .glass-circle-btn {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: transform 0.18s ease;
         }
 
         .outside-label {
@@ -207,8 +206,8 @@
         }
 
         .profile-circle {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             padding: 2px;
             cursor: pointer;
@@ -225,15 +224,12 @@
         }
 
         /* ==========================================================================
-           CUSTOM ICON IMAGES (увеличены в 1.25 раза) & MICRO-ANIMATIONS
+           CUSTOM ICON SIZES (без анимаций нажатий)
            ========================================================================== */
         .icon-img-wrap {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 27.5px;
-            height: 27.5px;
-            transform-style: preserve-3d;
         }
         .icon-img-wrap img {
             width: 100%;
@@ -243,55 +239,15 @@
             pointer-events: none;
         }
 
-        @keyframes animTokenSpinJump {
-            0% { transform: translateY(0) rotateY(0deg) scale(1); }
-            35% { transform: translateY(-6px) rotateY(180deg) scale(1.15); }
-            70% { transform: translateY(1px) rotateY(360deg) scale(0.95); }
-            100% { transform: translateY(0) rotateY(360deg) scale(1); }
-        }
-        .anim-token-active {
-            animation: animTokenSpinJump 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        /* Индивидуальные размеры иконок по требованиям */
+        .icon-video-size { width: 32px; height: 32px; }
+        .icon-photo-size { width: 29.5px; height: 29.5px; }
+        .icon-token-size { width: 30px; height: 30px; }
+        .icon-formats-size { width: 28px; height: 28px; }
+        .icon-history-size { width: 26.25px; height: 26.25px; }
+        .icon-plus-size { width: 26px; height: 26px; }
 
-        @keyframes animHistoryPulseSpin {
-            0% { transform: scale(1) rotate(0deg); }
-            45% { transform: scale(0.82) rotate(-35deg); }
-            80% { transform: scale(1.06) rotate(10deg); }
-            100% { transform: scale(1) rotate(0deg); }
-        }
-        .anim-history-active {
-            animation: animHistoryPulseSpin 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animFlipSide {
-            0% { transform: perspective(160px) rotateY(0deg) scale(1); }
-            45% { transform: perspective(160px) rotateY(90deg) scale(0.92); }
-            100% { transform: perspective(160px) rotateY(0deg) scale(1); }
-        }
-        .anim-flip-active {
-            animation: animFlipSide 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animPhotoBounce {
-            0% { transform: scale(1) translateY(0); }
-            40% { transform: scale(1.14) translateY(-1.5px); }
-            100% { transform: scale(1) translateY(0); }
-        }
-        .anim-photo-active {
-            animation: animPhotoBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animVideoNod {
-            0% { transform: rotate(0deg) translateY(0); }
-            32% { transform: rotate(16deg) translateY(2px); }
-            68% { transform: rotate(-10deg) translateY(-1.5px); }
-            100% { transform: rotate(0deg) translateY(0); }
-        }
-        .anim-video-active {
-            transform-origin: 45% 50%;
-            animation: animVideoNod 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
+        /* Глаза у дефолтной аватарки */
         .avatar-eye-left, .avatar-eye-right {
             transition: opacity 0.2s ease, transform 0.16s ease;
             transform-origin: center;
@@ -372,10 +328,10 @@
             display: block;
         }
 
-        /* Надпись чуть ниже середины экрана, более толстым шрифтом, неподвижна при клавиатуре */
+        /* Надпись чуть ниже середины экрана, неподвижна при клавиатуре */
         .hero-under-diamond {
             position: fixed;
-            top: 59%;
+            top: 61.5%;
             left: 50%;
             transform: translateX(-50%);
             pointer-events: none;
@@ -420,10 +376,6 @@
             justify-content: space-between;
             min-height: 155px;
             cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-        .template-card:active {
-            transform: scale(0.96);
         }
         .template-preview {
             width: 100%;
@@ -437,19 +389,19 @@
             overflow: hidden;
         }
 
-        /* Bottom Dock — при появлении клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История */
+        /* Bottom Dock — при появлении клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История чуть выше верхней кромки клавиатуры */
         .bottom-dock {
             position: fixed;
             left: 0;
             right: 0;
             bottom: 0;
-            padding: 0 16px calc(16px + var(--safe-bottom)) 16px;
+            padding: 0 16px calc(14px + var(--safe-bottom)) 16px;
             display: flex;
             flex-direction: column;
             gap: 10px;
             z-index: 30;
             transform: translateY(calc(var(--kb-offset) * -1));
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
         }
 
         .action-controls-row {
@@ -457,7 +409,7 @@
             align-items: flex-end;
             justify-content: space-between;
             position: relative;
-            min-height: 42px;
+            min-height: 44px;
         }
 
         /* Attached Thumbnails Bar */
@@ -518,7 +470,7 @@
             align-items: center;
             gap: 9px;
             cursor: pointer;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.25s ease;
             z-index: 35;
         }
 
@@ -537,7 +489,6 @@
         .format-wrapper.open .format-trigger-group {
             opacity: 0;
             pointer-events: none;
-            transform: scale(0.88);
         }
 
         .format-wrapper.open .format-label-text {
@@ -595,8 +546,8 @@
         }
 
         .history-btn {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -665,10 +616,6 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
-            transition: transform 0.18s ease;
-        }
-        .voice-btn:active {
-            transform: scale(0.9);
         }
 
         .send-token-btn {
@@ -690,9 +637,6 @@
         }
         .send-token-btn.visible {
             display: flex;
-        }
-        .send-token-btn:active {
-            transform: scale(0.94);
         }
 
         @keyframes popIn {
@@ -879,7 +823,7 @@
     <div class="ambient-bottom-aura" id="bottom-glow"></div>
     <div id="toast-msg" class="liquid-glass liquid-toast">Уведомление</div>
 
-    <!-- 3D DIAMOND CANVAS (Собственная процедурная 3D-модель огранённого и необработанного алмаза) -->
+    <!-- 3D DIAMOND CANVAS -->
     <div id="diamond-stage">
         <canvas id="diamond-canvas"></canvas>
     </div>
@@ -889,24 +833,24 @@
         <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
         <div class="top-header">
             <div class="top-row">
-                <!-- Переключатель режима: video.png / photo.png (увеличены в 1.25 раза) -->
+                <!-- Переключатель режима: video.png / photo.png -->
                 <div id="video-mode-btn" class="mode-toggle-group" onclick="toggleGenerationMode()">
                     <div class="liquid-glass glass-circle-btn">
-                        <div id="icon-mode-video" class="icon-img-wrap">
+                        <div id="icon-mode-video" class="icon-img-wrap icon-video-size">
                             <img src="video.png" alt="Video">
                         </div>
-                        <div id="icon-mode-photo" class="icon-img-wrap" style="display:none;">
+                        <div id="icon-mode-photo" class="icon-img-wrap icon-photo-size" style="display:none;">
                             <img src="photo.png" alt="Photo">
                         </div>
                     </div>
                     <span id="mode-toggle-label" class="outside-label">Генерация видео</span>
                 </div>
 
-                <!-- Правая группа: Баланс (token.png в 1.25x) и Аватар профиля -->
+                <!-- Правая группа: Баланс (увеличенный токен) и Аватар профиля -->
                 <div class="top-right-group">
                     <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                         <div class="balance-plus">+</div>
-                        <div id="icon-balance-token" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
+                        <div id="icon-balance-token" class="icon-img-wrap icon-token-size">
                             <img src="token.png" alt="Token">
                         </div>
                         <span id="token-balance" style="font-size: 14px; font-weight: 600; color: #ffffff;">--</span>
@@ -942,13 +886,13 @@
         <!-- СПИСОК ШАБЛОНОВ -->
         <div id="templates-view"></div>
 
-        <!-- НИЖНИЙ ДОК (поднимается при клавиатуре только строка ввода + Формат + История) -->
+        <!-- НИЖНИЙ ДОК -->
         <div class="bottom-dock" id="bottom-dock">
             <div class="action-controls-row">
                 <div class="format-wrapper" id="format-wrapper">
                     <div class="format-trigger-group" onclick="toggleFormatMenu(event)">
                         <div class="liquid-glass glass-circle-btn">
-                            <div id="icon-format-trigger" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
+                            <div id="icon-format-trigger" class="icon-img-wrap icon-formats-size">
                                 <img src="formats.png" alt="Formats">
                             </div>
                         </div>
@@ -983,9 +927,9 @@
                     </div>
                 </div>
 
-                <!-- Кнопка История (history.png в 1.25x) -->
+                <!-- Кнопка История -->
                 <div class="liquid-glass history-btn" onclick="openHistoryScreen()">
-                    <div id="icon-history-btn" class="icon-img-wrap" style="width: 26.25px; height: 26.25px;">
+                    <div id="icon-history-btn" class="icon-img-wrap icon-history-size">
                         <img src="history.png" alt="History">
                     </div>
                 </div>
@@ -996,9 +940,8 @@
 
             <!-- Нижняя Liquid Glass строка ввода -->
             <div class="input-bar-container">
-                <!-- plus.png в 1.25x -->
                 <div class="attach-plain-btn" onclick="triggerGallerySelect()">
-                    <div id="icon-plus-btn" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
+                    <div id="icon-plus-btn" class="icon-img-wrap icon-plus-size">
                         <img src="plus.png" alt="+">
                     </div>
                 </div>
@@ -1019,7 +962,7 @@
 
                 <!-- Кнопка отправки -->
                 <div class="send-token-btn" id="send-prompt-btn" onclick="triggerGeneration(false)">
-                    <img src="token.png" alt="" style="width: 18.75px; height: 18.75px; object-fit: contain; filter: brightness(0) invert(1);">
+                    <img src="token.png" alt="" style="width: 21px; height: 21px; object-fit: contain; filter: brightness(0) invert(1);">
                     <span id="send-cost-label">1</span>
                 </div>
             </div>
@@ -1044,10 +987,10 @@
             <div class="top-right-group">
                 <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                     <div class="balance-plus">+</div>
-                    <img src="token.png" alt="Token" style="width: 21.25px; height: 21.25px; object-fit: contain;">
+                    <img src="token.png" alt="Token" style="width: 26px; height: 26px; object-fit: contain;">
                     <span id="token-balance-res" style="font-size: 13px; font-weight: 600;">--</span>
                 </div>
-                <div class="liquid-glass profile-circle" style="width: 38px; height: 38px;" onclick="handleProfileClick()">
+                <div class="liquid-glass profile-circle" style="width: 40px; height: 40px;" onclick="handleProfileClick()">
                     <img id="tg-user-avatar-res" src="" alt="Profile" style="display:none;">
                     <svg id="tg-default-avatar-res" width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <circle cx="12" cy="12" r="10" fill="#4D85F2"/>
@@ -1068,7 +1011,7 @@
             </div>
 
             <div class="liquid-glass result-secondary-btn" id="btn-upscale" onclick="triggerGeneration(true)">
-                <img src="token.png" alt="" style="width: 20px; height: 20px; object-fit: contain;">
+                <img src="token.png" alt="" style="width: 24px; height: 24px; object-fit: contain;">
                 <span>Преобразовать в 4K (3 токена)</span>
             </div>
 
@@ -1118,7 +1061,7 @@
             </div>
             <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                 <div class="balance-plus">+</div>
-                <img src="token.png" alt="Token" style="width: 21.25px; height: 21.25px; object-fit: contain;">
+                <img src="token.png" alt="Token" style="width: 26px; height: 26px; object-fit: contain;">
                 <span id="token-balance-hist" style="font-size: 13px; font-weight: 600;">--</span>
             </div>
         </div>
@@ -1147,7 +1090,7 @@
 
     <script>
         /* ==========================================================================
-           1. TELEGRAM WEBAPP FULLSCREEN & SMOOTH KEYBOARD HANDLING
+           1. TELEGRAM WEBAPP FULLSCREEN & ACCURATE KEYBOARD POSITIONING
            ========================================================================== */
         const tg = window.Telegram ? window.Telegram.WebApp : null;
 
@@ -1192,35 +1135,41 @@
             document.removeEventListener('pointerdown', onFirstGesture);
         }, { once: true });
 
-        // При открытии клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История; всё остальное неподвижно
+        // Точный расчёт подъёма только bottom-dock (строка ввода + Формат + История) прямо над верхней кромкой клавиатуры
         const promptInputEl = document.getElementById('prompt-input');
-        let baseViewportHeight = window.innerHeight;
+        let fullLayoutHeight = document.documentElement.clientHeight || window.innerHeight;
 
-        function syncKeyboardOffset() {
+        function updateKeyboardShift() {
             if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0) {
                 window.scrollTo(0, 0);
                 document.documentElement.scrollTop = 0;
                 document.body.scrollTop = 0;
             }
+
+            if (document.activeElement !== promptInputEl) {
+                fullLayoutHeight = Math.max(fullLayoutHeight, document.documentElement.clientHeight || window.innerHeight);
+                document.documentElement.style.setProperty('--kb-offset', '0px');
+                return;
+            }
+
             const vv = window.visualViewport;
             if (!vv) return;
 
-            if (document.activeElement !== promptInputEl) {
-                baseViewportHeight = Math.max(baseViewportHeight, vv.height);
-            }
-            const diff = Math.max(0, baseViewportHeight - vv.height - vv.offsetTop);
-            const kbShift = diff > 60 ? diff : 0;
+            // Разница между полной высотой layout-окна и реальной видимой областью над клавиатурой
+            const rawKbHeight = Math.max(0, fullLayoutHeight - (vv.height + vv.offsetTop));
+            const kbShift = rawKbHeight > 80 ? rawKbHeight : 0;
             document.documentElement.style.setProperty('--kb-offset', kbShift + 'px');
         }
 
         if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', syncKeyboardOffset);
-            window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
+            window.visualViewport.addEventListener('resize', updateKeyboardShift);
+            window.visualViewport.addEventListener('scroll', updateKeyboardShift);
         }
 
         promptInputEl.addEventListener('focus', () => {
-            setTimeout(syncKeyboardOffset, 50);
-            setTimeout(syncKeyboardOffset, 200);
+            setTimeout(updateKeyboardShift, 40);
+            setTimeout(updateKeyboardShift, 180);
+            setTimeout(updateKeyboardShift, 340);
         });
 
         promptInputEl.addEventListener('blur', () => {
@@ -1384,15 +1333,6 @@
             });
         }
 
-        function triggerIconAnim(el, className, duration = 600) {
-            if (!el) return;
-            el.classList.remove(className);
-            void el.offsetWidth;
-            el.classList.add(className);
-            setTimeout(() => el.classList.remove(className), duration);
-        }
-
-        // Синхронизация видимости центрального свечения за алмазом и нижнего градиента
         function syncHomeAmbientEffects() {
             const onMainIdea = document.getElementById('screen-create').classList.contains('active') && currentHomeTab === 'idea';
             const centerGlow = document.getElementById('center-glow');
@@ -1403,15 +1343,17 @@
             }
             if (bottomGlow) {
                 bottomGlow.style.display = 'block';
-                bottomGlow.style.opacity = onMainIdea ? '1' : '0';
+                bottomGlow.style.opacity = (onMainIdea && !document.body.classList.contains('is-generating')) ? '1' : '0';
             }
         }
 
         /* ==========================================================================
-           4. PROCEDURAL REALISTIC 3D DIAMOND & ROUGH STONE ENGINE (THREE.JS)
-              - Уменьшен в 2 раза (scale 0.28), строго по центру (0, 0, 0)
-              - Без боковых наклонов (rotX = 0, rotZ = 0, вращение только вокруг вертикальной оси Y)
-              - Реалистичный стеклянный бриллиант и неровный необработанный камень
+           4. MULTI-FACETED REALISTIC 3D DIAMOND & ROUGH STONE ENGINE (THREE.JS)
+              - Размер в 1.6 раза больше (0.29 * 1.6 = 0.464)
+              - Богатая многогранная корона (24 сектора, верхние, звёздчатые и клиновидные грани)
+              - Без боковых наклонов (rotX = 0, rotZ = 0)
+              - Инструменты разнесены по разным сторонам, левитируют в воздухе,
+                молоток бьёт с разных сторон, при генерации сдвинуты чуть ниже
            ========================================================================== */
         const DiamondEngine = (() => {
             const canvas = document.getElementById('diamond-canvas');
@@ -1419,11 +1361,11 @@
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.5;
+            renderer.toneMappingExposure = 1.55;
 
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
-            camera.position.set(0, 0.18, 7.8);
+            camera.position.set(0, 0.16, 7.8);
             camera.lookAt(0, 0, 0);
 
             function createDiamondEnvMap() {
@@ -1452,29 +1394,34 @@
             }
             scene.environment = createDiamondEnvMap();
 
-            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 3.6);
+            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 3.8);
             keyLight.position.set(4, 6, 5);
             scene.add(keyLight);
 
-            const rimLight = new THREE.DirectionalLight(0x93C5FD, 2.8);
+            const rimLight = new THREE.DirectionalLight(0x93C5FD, 2.9);
             rimLight.position.set(-5, 3, -4);
             scene.add(rimLight);
 
-            const glintLight = new THREE.PointLight(0xFFFFFF, 2.4, 16);
+            const glintLight = new THREE.PointLight(0xFFFFFF, 2.6, 16);
             glintLight.position.set(-2.2, 2.8, 4.5);
             scene.add(glintLight);
 
-            // Единая геометрия 57-гранного Round Brilliant Cut + морфинг в реалистичный необработанный камень
-            function buildMorphableDiamondGeometry() {
-                const segments = 16;
-                const tableR = 0.54;
-                const starR = 0.76;
+            // Детализированная 24-секторная геометрия бриллианта с многоуровневой короной
+            function buildDetailedDiamondGeometry() {
+                const segments = 24;
+                const tableR = 0.48;
+                const innerStarR = 0.65;
+                const bezelR = 0.84;
                 const crownR = 1.0;
-                const girdleTop = 0.045;
-                const girdleBot = -0.045;
-                const crownH = 0.34;
-                const lowerGirdleH = -0.52;
-                const pavilionH = -1.14;
+
+                const crownH = 0.38;
+                const starH = 0.27;
+                const bezelH = 0.14;
+                const girdleTop = 0.038;
+                const girdleBot = -0.038;
+                const upperPavilionH = -0.38;
+                const lowerPavilionH = -0.78;
+                const pavilionH = -1.16;
 
                 const cutVerts = [];
                 const addTri = (a, b, c) => {
@@ -1491,44 +1438,71 @@
                     const aQ1 = a0 + (a1 - a0) * 0.25;
                     const aQ3 = a0 + (a1 - a0) * 0.75;
 
+                    // Площадка (Table)
                     const t0 = new THREE.Vector3(Math.cos(a0) * tableR, crownH, Math.sin(a0) * tableR);
                     const t1 = new THREE.Vector3(Math.cos(a1) * tableR, crownH, Math.sin(a1) * tableR);
-                    const stMid = new THREE.Vector3(Math.cos(aMid) * starR, crownH * 0.62, Math.sin(aMid) * starR);
+                    addTri(tableCenter, t1, t0);
 
+                    // 1-й ярус короны: звёздчатые грани (Star facets)
+                    const stMid = new THREE.Vector3(Math.cos(aMid) * innerStarR, starH, Math.sin(aMid) * innerStarR);
+                    const st0 = new THREE.Vector3(Math.cos(a0) * (innerStarR * 1.02), starH * 0.96, Math.sin(a0) * (innerStarR * 1.02));
+                    const st1 = new THREE.Vector3(Math.cos(a1) * (innerStarR * 1.02), starH * 0.96, Math.sin(a1) * (innerStarR * 1.02));
+                    addTri(t0, t1, stMid);
+                    addTri(t0, stMid, st0);
+                    addTri(t1, st1, stMid);
+
+                    // 2-й ярус короны: клиновидные грани (Bezel & Upper Girdle facets)
+                    const bzQ1 = new THREE.Vector3(Math.cos(aQ1) * bezelR, bezelH, Math.sin(aQ1) * bezelR);
+                    const bzMid = new THREE.Vector3(Math.cos(aMid) * (bezelR * 1.01), bezelH * 0.95, Math.sin(aMid) * (bezelR * 1.01));
+                    const bzQ3 = new THREE.Vector3(Math.cos(aQ3) * bezelR, bezelH, Math.sin(aQ3) * bezelR);
+                    addTri(st0, stMid, bzQ1);
+                    addTri(stMid, bzMid, bzQ1);
+                    addTri(stMid, bzQ3, bzMid);
+                    addTri(st1, bzQ3, stMid);
+
+                    // 3-й ярус короны -> рундист
                     const gTop0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleTop, Math.sin(a0) * crownR);
-                    const gTopQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.008), girdleTop, Math.sin(aQ1) * (crownR * 1.008));
-                    const gTopMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleTop, Math.sin(aMid) * (crownR * 1.012));
-                    const gTopQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.008), girdleTop, Math.sin(aQ3) * (crownR * 1.008));
+                    const gTopQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.006), girdleTop, Math.sin(aQ1) * (crownR * 1.006));
+                    const gTopMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.01), girdleTop, Math.sin(aMid) * (crownR * 1.01));
+                    const gTopQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.006), girdleTop, Math.sin(aQ3) * (crownR * 1.006));
                     const gTop1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleTop, Math.sin(a1) * crownR);
 
+                    addTri(st0, bzQ1, gTop0);
+                    addTri(bzQ1, gTopQ1, gTop0);
+                    addTri(bzQ1, bzMid, gTopQ1);
+                    addTri(bzMid, gTopMid, gTopQ1);
+                    addTri(bzMid, bzQ3, gTopMid);
+                    addTri(bzQ3, gTopQ3, gTopMid);
+                    addTri(bzQ3, st1, gTopQ3);
+                    addTri(st1, gTop1, gTopQ3);
+
+                    // Рундист (Girdle)
                     const gBot0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleBot, Math.sin(a0) * crownR);
-                    const gBotQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.008), girdleBot, Math.sin(aQ1) * (crownR * 1.008));
-                    const gBotMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleBot, Math.sin(aMid) * (crownR * 1.012));
-                    const gBotQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.008), girdleBot, Math.sin(aQ3) * (crownR * 1.008));
+                    const gBotQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.006), girdleBot, Math.sin(aQ1) * (crownR * 1.006));
+                    const gBotMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.01), girdleBot, Math.sin(aMid) * (crownR * 1.01));
+                    const gBotQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.006), girdleBot, Math.sin(aQ3) * (crownR * 1.006));
                     const gBot1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleBot, Math.sin(a1) * crownR);
-
-                    const pMid = new THREE.Vector3(Math.cos(aMid) * 0.56, lowerGirdleH, Math.sin(aMid) * 0.56);
-
-                    addTri(tableCenter, t1, t0);
-                    addTri(t0, t1, stMid);
-                    addTri(t0, stMid, gTopQ1);
-                    addTri(t0, gTopQ1, gTop0);
-                    addTri(stMid, gTopMid, gTopQ1);
-                    addTri(stMid, gTopQ3, gTopMid);
-                    addTri(t1, gTopQ3, stMid);
-                    addTri(t1, gTop1, gTopQ3);
 
                     addTri(gTop0, gTopQ1, gBotQ1); addTri(gTop0, gBotQ1, gBot0);
                     addTri(gTopQ1, gTopMid, gBotMid); addTri(gTopQ1, gBotMid, gBotQ1);
                     addTri(gTopMid, gTopQ3, gBotQ3); addTri(gTopMid, gBotQ3, gBotMid);
                     addTri(gTopQ3, gTop1, gBot1); addTri(gTopQ3, gBot1, gBotQ3);
 
-                    addTri(gBot0, gBotQ1, pMid);
-                    addTri(gBotQ1, gBotMid, pMid);
-                    addTri(gBotMid, gBotQ3, pMid);
-                    addTri(gBotQ3, gBot1, pMid);
-                    addTri(gBot0, pMid, culet);
-                    addTri(pMid, gBot1, culet);
+                    // Многоуровневый павильон (Pavilion facets)
+                    const pUpMid = new THREE.Vector3(Math.cos(aMid) * 0.72, upperPavilionH, Math.sin(aMid) * 0.72);
+                    const pLow0 = new THREE.Vector3(Math.cos(a0) * 0.38, lowerPavilionH, Math.sin(a0) * 0.38);
+                    const pLow1 = new THREE.Vector3(Math.cos(a1) * 0.38, lowerPavilionH, Math.sin(a1) * 0.38);
+
+                    addTri(gBot0, gBotQ1, pUpMid);
+                    addTri(gBotQ1, gBotMid, pUpMid);
+                    addTri(gBotMid, gBotQ3, pUpMid);
+                    addTri(gBotQ3, gBot1, pUpMid);
+
+                    addTri(gBot0, pUpMid, pLow0);
+                    addTri(pUpMid, pLow1, pLow0);
+                    addTri(pUpMid, gBot1, pLow1);
+
+                    addTri(pLow0, pLow1, culet);
                 }
 
                 const geom = new THREE.BufferGeometry();
@@ -1540,7 +1514,7 @@
                     posArr[idx * 3 + 1] = v.y;
                     posArr[idx * 3 + 2] = v.z;
 
-                    // Реалистичная форма природного необработанного кристалла со сколами и неровными гранями
+                    // Необработанный природный камень-самородок с выраженными сколами и буграми
                     const angle = Math.atan2(v.z, v.x);
                     const lump1 = Math.sin(angle * 3.0 + v.y * 2.5) * 0.28;
                     const lump2 = Math.cos(angle * 5.0 - v.y * 3.8) * 0.19;
@@ -1562,12 +1536,12 @@
             }
 
             const diamondGroup = new THREE.Group();
-            // В 2 раза меньше предыдущего (0.56 -> 0.29) и строго по центру экрана (0, 0, 0)
-            diamondGroup.scale.set(0.29, 0.29, 0.29);
+            // Размер в 1.6 раза больше предыдущего (0.29 * 1.6 = 0.464)
+            diamondGroup.scale.set(0.464, 0.464, 0.464);
             diamondGroup.position.set(0, 0, 0);
             scene.add(diamondGroup);
 
-            const diamondGeom = buildMorphableDiamondGeometry();
+            const diamondGeom = buildDetailedDiamondGeometry();
 
             const innerCoreMat = new THREE.MeshPhysicalMaterial({
                 color: 0xBAE6FD,
@@ -1594,7 +1568,7 @@
                 thickness: 1.8,
                 ior: 2.417,
                 reflectivity: 1.0,
-                iridescence: 0.75,
+                iridescence: 0.78,
                 iridescenceIOR: 1.85,
                 iridescenceThicknessRange: [140, 460],
                 clearcoat: 1.0,
@@ -1605,11 +1579,11 @@
                 opacity: 0.95
             });
 
-            const edgesGeo = new THREE.EdgesGeometry(diamondGeom, 12);
+            const edgesGeo = new THREE.EdgesGeometry(diamondGeom, 10);
             const edgesMat = new THREE.LineBasicMaterial({
                 color: 0xE0F2FE,
                 transparent: true,
-                opacity: 0.36
+                opacity: 0.38
             });
             const facetEdges = new THREE.LineSegments(edgesGeo, edgesMat);
 
@@ -1622,7 +1596,8 @@
             diamondGroup.add(facetEdges);
 
             /* ======================================================================
-               РЕАЛИСТИЧНЫЕ 3D ИНСТРУМЕНТЫ ОГРАНКИ (ПОД МАСШТАБ ЦЕНТРАЛЬНОГО АЛМАЗА)
+               РЕАЛИСТИЧНЫЕ 3D ИНСТРУМЕНТЫ (РАЗНЕСЕНЫ ПО РАЗНЫМ СТОРОНАМ, ЛЕВИТИРУЮТ,
+               МОЛОТОК БЬЁТ С РАЗНЫХ СТОРОН, ПРИ ГЕНЕРАЦИИ СДВИНУТЫ ЧУТЬ НИЖЕ)
                ====================================================================== */
             function createFileTexture() {
                 const c = document.createElement('canvas');
@@ -1666,10 +1641,11 @@
             const brassFerruleMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, metalness: 0.9, roughness: 0.2 });
 
             const toolsGroup = new THREE.Group();
-            toolsGroup.scale.set(0.36, 0.36, 0.36);
-            toolsGroup.position.set(0, 0, 0);
+            toolsGroup.scale.set(0.5, 0.5, 0.5);
+            toolsGroup.position.set(0, -0.22, 0);
             scene.add(toolsGroup);
 
+            // 1. Напильник (справа сверху)
             const fileTool = new THREE.Group();
             const fileBlade = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.15, 0.035), fileSteelMat);
             fileBlade.position.y = 0.45;
@@ -1681,6 +1657,7 @@
             fileTool.visible = false;
             toolsGroup.add(fileTool);
 
+            // 2. Резак (слева сверху)
             const cutterTool = new THREE.Group();
             const cutterBody = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.92, 16), darkSteelMat);
             const cutterGripRing = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.24, 16), brassFerruleMat);
@@ -1693,6 +1670,7 @@
             cutterTool.visible = false;
             toolsGroup.add(cutterTool);
 
+            // 3. Долото-отвёртка (слева снизу)
             const chiselTool = new THREE.Group();
             const chiselShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.88, 12), chromeMat);
             const chiselTip = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.14, 0.014), chromeMat);
@@ -1705,6 +1683,7 @@
             chiselTool.visible = false;
             toolsGroup.add(chiselTool);
 
+            // 4. Молоток (справа снизу — бьёт с разных сторон: то справа, то слева по долоту)
             const hammerTool = new THREE.Group();
             const hammerHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.038, 0.88, 14), woodHandleMat);
             const hammerHead = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.34, 16), chromeMat);
@@ -1714,9 +1693,9 @@
             hammerTool.visible = false;
             toolsGroup.add(hammerTool);
 
-            const shardCount = 28;
-            const shardGeo = new THREE.OctahedronGeometry(0.016, 0);
-            const shardMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.9 });
+            const shardCount = 34;
+            const shardGeo = new THREE.OctahedronGeometry(0.022, 0);
+            const shardMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.92 });
             const shards = [];
             for (let i = 0; i < shardCount; i++) {
                 const m = new THREE.Mesh(shardGeo, shardMat.clone());
@@ -1728,15 +1707,15 @@
 
             function spawnShardBurst(origin) {
                 let spawned = 0;
-                for (let i = 0; i < shards.length && spawned < 4; i++) {
+                for (let i = 0; i < shards.length && spawned < 5; i++) {
                     const s = shards[i];
                     if (s.userData.life <= 0) {
                         s.visible = true;
                         s.position.copy(origin);
                         s.userData.vel.set(
-                            (Math.random() - 0.5) * 1.4,
-                            (Math.random() * 0.9) + 0.2,
-                            (Math.random() - 0.5) * 1.4
+                            (Math.random() - 0.5) * 1.9,
+                            (Math.random() * 1.2) + 0.25,
+                            (Math.random() - 0.5) * 1.9
                         );
                         s.userData.life = 1.0;
                         spawned++;
@@ -1764,7 +1743,7 @@
                 diamondGeom.computeVertexNormals();
 
                 facetEdges.visible = f < 0.15;
-                edgesMat.opacity = 0.36 * (1 - f * 6);
+                edgesMat.opacity = 0.38 * (1 - f * 6);
                 outerShellMat.roughness = 0.015 + f * 0.38;
                 innerCoreMat.roughness = 0.015 + f * 0.34;
                 outerShellMat.transmission = 0.9 - f * 0.28;
@@ -1809,11 +1788,11 @@
                 const dt = Math.min(clock.getDelta(), 0.05);
                 const t = clock.getElapsedTime();
 
-                glintLight.position.x = Math.sin(t * 1.1) * 2.8;
-                glintLight.position.y = 2.4 + Math.cos(t * 0.9) * 0.6;
+                glintLight.position.x = Math.sin(t * 1.1) * 3.0;
+                glintLight.position.y = 2.5 + Math.cos(t * 0.9) * 0.6;
 
                 if (state === 'idle') {
-                    // Без боковых наклонов — строго ровное вертикальное вращение вокруг оси Y
+                    // Строго ровное вращение без боковых наклонов
                     diamondGroup.rotation.y += dt * 0.45;
                     diamondGroup.rotation.x = 0;
                     diamondGroup.rotation.z = 0;
@@ -1826,79 +1805,94 @@
                         applyMorphGeometry(morphFactor);
                     }
 
-                    diamondGroup.position.set(0, 0, 0);
-                    diamondGroup.rotation.y += dt * 0.95;
+                    // Во время генерации алмаз и инструменты расположены чуть ниже центра (-0.22)
+                    diamondGroup.position.y += (-0.22 - diamondGroup.position.y) * (dt * 4);
+                    diamondGroup.rotation.y += dt * 1.05;
                     diamondGroup.rotation.x = 0;
                     diamondGroup.rotation.z = 0;
 
-                    const cycle = craftTimer % 6.0;
+                    // Полный цикл работы инструментов 7.6 сек
+                    const cycle = craftTimer % 7.6;
 
-                    const fileIdlePos = new THREE.Vector3(2.3, 1.25, 0.2);
-                    const fileIdleRot = new THREE.Euler(0.1, 0, 0.45);
+                    // 4 разные позиции левитации по углам вокруг камня (не в одной кучке!)
+                    const levitate1 = Math.sin(craftTimer * 2.4) * 0.1;
+                    const levitate2 = Math.cos(craftTimer * 2.1) * 0.1;
+                    const levitate3 = Math.sin(craftTimer * 2.7 + 1.2) * 0.1;
+                    const levitate4 = Math.cos(craftTimer * 2.3 + 2.1) * 0.1;
 
-                    const cutterIdlePos = new THREE.Vector3(-2.3, 1.3, 0.2);
-                    const cutterIdleRot = new THREE.Euler(0.1, 0, -0.5);
+                    // Справа сверху: Напильник
+                    const fileIdlePos = new THREE.Vector3(1.85, 1.05 + levitate1, 0.25);
+                    const fileIdleRot = new THREE.Euler(0.12, 0.15, 0.52 + Math.sin(craftTimer * 1.8) * 0.06);
 
-                    const chiselIdlePos = new THREE.Vector3(-2.2, -1.0, 0.2);
-                    const chiselIdleRot = new THREE.Euler(0, 0, -0.85);
+                    // Слева сверху: Резак
+                    const cutterIdlePos = new THREE.Vector3(-1.85, 1.1 + levitate2, 0.25);
+                    const cutterIdleRot = new THREE.Euler(0.12, -0.15, -0.55 + Math.cos(craftTimer * 1.9) * 0.06);
 
-                    const hammerIdlePos = new THREE.Vector3(-2.7, -0.85, 0.2);
-                    const hammerIdleRot = new THREE.Euler(0, 0, -0.4);
+                    // Слева снизу: Отвёртка-долото
+                    const chiselIdlePos = new THREE.Vector3(-1.75, -0.95 + levitate3, 0.25);
+                    const chiselIdleRot = new THREE.Euler(-0.1, 0.1, -0.95 + Math.sin(craftTimer * 2.0) * 0.05);
+
+                    // Справа снизу: Молоток
+                    const hammerIdlePos = new THREE.Vector3(1.8, -0.95 + levitate4, 0.25);
+                    const hammerIdleRot = new THREE.Euler(-0.1, -0.1, 0.45 + Math.cos(craftTimer * 2.2) * 0.06);
 
                     if (cycle < 2.2) {
-                        const activeWeight = Math.sin((cycle / 2.2) * Math.PI);
-                        const rub = Math.sin(craftTimer * 15) * 0.16 * activeWeight;
+                        // Фаза 1: Напильник подлетает справа и энергично шлифует боковую грань
+                        const w = Math.sin((cycle / 2.2) * Math.PI);
+                        const blend = Math.min(1, w * 2.0);
+                        const rub = Math.sin(craftTimer * 18) * 0.18 * w;
 
-                        const workPos = new THREE.Vector3(0.95 + rub * 0.14, 0.05 + rub, 0.3);
-                        const workRot = new THREE.Euler(0.15, 0.1, 0.62);
+                        const workPos = new THREE.Vector3(1.08 + rub * 0.15, 0.12 + rub, 0.32);
+                        const workRot = new THREE.Euler(0.18, 0.1, 0.65);
 
-                        const targetPos = fileIdlePos.clone().lerp(workPos, Math.min(1, activeWeight * 1.8));
-                        const targetRot = new THREE.Euler(
-                            fileIdleRot.x + (workRot.x - fileIdleRot.x) * Math.min(1, activeWeight * 1.8),
-                            fileIdleRot.y + (workRot.y - fileIdleRot.y) * Math.min(1, activeWeight * 1.8),
-                            fileIdleRot.z + (workRot.z - fileIdleRot.z) * Math.min(1, activeWeight * 1.8)
-                        );
-                        lerpTool(fileTool, targetPos, targetRot, dt * 7);
+                        lerpTool(fileTool, fileIdlePos.clone().lerp(workPos, blend), new THREE.Euler(
+                            fileIdleRot.x + (workRot.x - fileIdleRot.x) * blend,
+                            fileIdleRot.y + (workRot.y - fileIdleRot.y) * blend,
+                            fileIdleRot.z + (workRot.z - fileIdleRot.z) * blend
+                        ), dt * 7);
+
                         lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
                         lerpTool(chiselTool, chiselIdlePos, chiselIdleRot, dt * 5);
                         lerpTool(hammerTool, hammerIdlePos, hammerIdleRot, dt * 5);
 
-                        if (activeWeight > 0.6 && Math.random() < 0.22) {
-                            spawnShardBurst(new THREE.Vector3(0.24, 0.02, 0.14));
+                        if (w > 0.55 && Math.random() < 0.28) {
+                            spawnShardBurst(new THREE.Vector3(0.36, -0.18, 0.16));
                         }
-                    } else if (cycle < 4.0) {
-                        const sub = (cycle - 2.2) / 1.8;
-                        const activeWeight = Math.sin(sub * Math.PI);
-                        const sweep = Math.sin(sub * Math.PI * 2) * 0.2 * activeWeight;
+                    } else if (cycle < 4.2) {
+                        // Фаза 2: Резак подлетает слева сверху и подрезает верхние грани
+                        const sub = (cycle - 2.2) / 2.0;
+                        const w = Math.sin(sub * Math.PI);
+                        const blend = Math.min(1, w * 2.0);
+                        const sweep = Math.sin(sub * Math.PI * 2.5) * 0.24 * w;
 
-                        const workPos = new THREE.Vector3(-0.88 + sweep * 0.25, 0.22 - sweep * 0.18, 0.35);
-                        const workRot = new THREE.Euler(0.18, -0.12, -0.82);
+                        const workPos = new THREE.Vector3(-1.02 + sweep * 0.25, 0.34 - sweep * 0.2, 0.38);
+                        const workRot = new THREE.Euler(0.2, -0.15, -0.84);
 
-                        const targetPos = cutterIdlePos.clone().lerp(workPos, Math.min(1, activeWeight * 1.8));
-                        const targetRot = new THREE.Euler(
-                            cutterIdleRot.x + (workRot.x - cutterIdleRot.x) * Math.min(1, activeWeight * 1.8),
-                            cutterIdleRot.y + (workRot.y - cutterIdleRot.y) * Math.min(1, activeWeight * 1.8),
-                            cutterIdleRot.z + (workRot.z - cutterIdleRot.z) * Math.min(1, activeWeight * 1.8)
-                        );
-                        lerpTool(cutterTool, targetPos, targetRot, dt * 7);
+                        lerpTool(cutterTool, cutterIdlePos.clone().lerp(workPos, blend), new THREE.Euler(
+                            cutterIdleRot.x + (workRot.x - cutterIdleRot.x) * blend,
+                            cutterIdleRot.y + (workRot.y - cutterIdleRot.y) * blend,
+                            cutterIdleRot.z + (workRot.z - cutterIdleRot.z) * blend
+                        ), dt * 7);
+
                         lerpTool(fileTool, fileIdlePos, fileIdleRot, dt * 5);
                         lerpTool(chiselTool, chiselIdlePos, chiselIdleRot, dt * 5);
                         lerpTool(hammerTool, hammerIdlePos, hammerIdleRot, dt * 5);
 
-                        if (activeWeight > 0.6 && Math.random() < 0.25) {
-                            spawnShardBurst(new THREE.Vector3(-0.22, 0.06, 0.16));
+                        if (w > 0.55 && Math.random() < 0.3) {
+                            spawnShardBurst(new THREE.Vector3(-0.34, -0.1, 0.18));
                         }
-                    } else {
-                        const sub = (cycle - 4.0) / 2.0;
-                        const activeWeight = Math.sin(sub * Math.PI);
-                        const blend = Math.min(1, activeWeight * 1.8);
+                    } else if (cycle < 5.9) {
+                        // Фаза 3: Молоток с долотом бьют с ЛЕВОЙ стороны
+                        const sub = (cycle - 4.2) / 1.7;
+                        const w = Math.sin(sub * Math.PI);
+                        const blend = Math.min(1, w * 2.2);
 
-                        const chiselWorkPos = new THREE.Vector3(-0.88, -0.15, 0.32);
-                        const chiselWorkRot = new THREE.Euler(0.1, 0, -1.02);
+                        const chiselWorkPos = new THREE.Vector3(-1.02, -0.06, 0.34);
+                        const chiselWorkRot = new THREE.Euler(0.12, 0, -1.04);
 
-                        const strike = Math.sin(craftTimer * 12) * activeWeight;
-                        const hammerWorkPos = new THREE.Vector3(-1.35 + Math.max(0, strike) * 0.14, 0.02, 0.32);
-                        const hammerWorkRot = new THREE.Euler(0.1, 0, -0.45 - Math.max(0, strike) * 0.38);
+                        const strike = Math.sin(craftTimer * 14) * w;
+                        const hammerWorkPos = new THREE.Vector3(-1.52 + Math.max(0, strike) * 0.16, 0.12, 0.34);
+                        const hammerWorkRot = new THREE.Euler(0.12, 0, -0.45 - Math.max(0, strike) * 0.42);
 
                         lerpTool(chiselTool, chiselIdlePos.clone().lerp(chiselWorkPos, blend), new THREE.Euler(
                             chiselIdleRot.x + (chiselWorkRot.x - chiselIdleRot.x) * blend,
@@ -1915,22 +1909,45 @@
                         lerpTool(fileTool, fileIdlePos, fileIdleRot, dt * 5);
                         lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
 
-                        if (activeWeight > 0.65 && strike > 0.7 && Math.random() < 0.45) {
-                            spawnShardBurst(new THREE.Vector3(-0.22, -0.05, 0.16));
+                        if (w > 0.6 && strike > 0.68 && Math.random() < 0.55) {
+                            spawnShardBurst(new THREE.Vector3(-0.34, -0.24, 0.18));
+                        }
+                    } else {
+                        // Фаза 4: Молоток перелетает на ПРАВУЮ сторону и отбивает правую грань
+                        const sub = (cycle - 5.9) / 1.7;
+                        const w = Math.sin(sub * Math.PI);
+                        const blend = Math.min(1, w * 2.2);
+
+                        const strike = Math.sin(craftTimer * 14) * w;
+                        const hammerRightPos = new THREE.Vector3(1.22 - Math.max(0, strike) * 0.18, 0.08, 0.34);
+                        const hammerRightRot = new THREE.Euler(0.12, 0, 0.48 + Math.max(0, strike) * 0.45);
+
+                        lerpTool(hammerTool, hammerIdlePos.clone().lerp(hammerRightPos, blend), new THREE.Euler(
+                            hammerIdleRot.x + (hammerRightRot.x - hammerIdleRot.x) * blend,
+                            0,
+                            hammerIdleRot.z + (hammerRightRot.z - hammerIdleRot.z) * blend
+                        ), dt * 8);
+
+                        lerpTool(fileTool, fileIdlePos, fileIdleRot, dt * 5);
+                        lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
+                        lerpTool(chiselTool, chiselIdlePos, chiselIdleRot, dt * 5);
+
+                        if (w > 0.6 && strike > 0.68 && Math.random() < 0.55) {
+                            spawnShardBurst(new THREE.Vector3(0.34, -0.22, 0.18));
                         }
                     }
                 } else if (state === 'finishing') {
                     lerpTool(fileTool, new THREE.Vector3(3.5, 2.0, 0), new THREE.Euler(0, 0, 0.3), dt * 7);
                     lerpTool(cutterTool, new THREE.Vector3(-3.5, 2.0, 0), new THREE.Euler(0, 0, -0.3), dt * 7);
                     lerpTool(chiselTool, new THREE.Vector3(-3.5, -2.0, 0), new THREE.Euler(0, 0, -0.8), dt * 7);
-                    lerpTool(hammerTool, new THREE.Vector3(-3.8, -1.8, 0), new THREE.Euler(0, 0, -0.3), dt * 7);
+                    lerpTool(hammerTool, new THREE.Vector3(3.8, -1.8, 0), new THREE.Euler(0, 0, 0.3), dt * 7);
 
                     morphFactor = Math.max(0, morphFactor - dt * 1.9);
                     applyMorphGeometry(morphFactor);
                     diamondGroup.rotation.y += dt * 1.8;
                     diamondGroup.rotation.x = 0;
                     diamondGroup.rotation.z = 0;
-                    diamondGroup.position.set(0, 0, 0);
+                    diamondGroup.position.y += (0 - diamondGroup.position.y) * (dt * 5);
 
                     if (morphFactor <= 0.005) {
                         const cb = onFinishCallback;
@@ -1942,10 +1959,10 @@
                 shards.forEach(s => {
                     if (s.userData.life > 0) {
                         s.position.addScaledVector(s.userData.vel, dt);
-                        s.userData.vel.y -= 2.6 * dt;
+                        s.userData.vel.y -= 2.8 * dt;
                         s.rotation.x += dt * 7;
                         s.rotation.y += dt * 7;
-                        s.userData.life -= dt * 1.7;
+                        s.userData.life -= dt * 1.6;
                         const sc = Math.max(0, s.userData.life);
                         s.scale.set(sc, sc, sc);
                         if (s.userData.life <= 0) s.visible = false;
@@ -1966,7 +1983,7 @@
         })();
 
         /* ==========================================================================
-           5. UI INTERACTIONS: MODES, TABS, FORMATS, PROMPT INPUT
+           5. UI INTERACTIONS: MODES, TABS, FORMATS, PROMPT INPUT (БЕЗ АНИМАЦИЙ НАЖАТИЙ)
            ========================================================================== */
         function toggleGenerationMode() {
             const label = document.getElementById('mode-toggle-label');
@@ -1976,25 +1993,19 @@
             const costLabel = document.getElementById('send-cost-label');
 
             if (currentMode === 'photo') {
-                triggerIconAnim(iconVid, 'anim-video-active', 480);
-                setTimeout(() => {
-                    currentMode = 'video';
-                    label.innerText = 'Генерация фото';
-                    hero.innerText = 'Какое видео создадим?';
-                    iconVid.style.display = 'none';
-                    iconPho.style.display = 'flex';
-                    costLabel.innerText = '5';
-                }, 220);
+                currentMode = 'video';
+                label.innerText = 'Генерация фото';
+                hero.innerText = 'Какое видео создадим?';
+                iconVid.style.display = 'none';
+                iconPho.style.display = 'flex';
+                costLabel.innerText = '5';
             } else {
-                triggerIconAnim(iconPho, 'anim-photo-active', 420);
-                setTimeout(() => {
-                    currentMode = 'photo';
-                    label.innerText = 'Генерация видео';
-                    hero.innerText = 'Какое фото создадим?';
-                    iconPho.style.display = 'none';
-                    iconVid.style.display = 'flex';
-                    costLabel.innerText = '1';
-                }, 240);
+                currentMode = 'photo';
+                label.innerText = 'Генерация видео';
+                hero.innerText = 'Какое фото создадим?';
+                iconPho.style.display = 'none';
+                iconVid.style.display = 'flex';
+                costLabel.innerText = '1';
             }
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
         }
@@ -2016,7 +2027,7 @@
                 card.className = 'liquid-glass template-card';
                 card.innerHTML = `
                     <div class="template-preview" style="background: ${tpl.grad};">
-                        <img src="token.png" alt="" style="width: 34px; height: 34px; object-fit: contain;">
+                        <img src="token.png" alt="" style="width: 36px; height: 36px; object-fit: contain;">
                     </div>
                     <div>
                         <div style="font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 3px;">${tpl.title}</div>
@@ -2066,7 +2077,6 @@
 
         function toggleFormatMenu(e) {
             e.stopPropagation();
-            triggerIconAnim(document.getElementById('icon-format-trigger'), 'anim-flip-active', 480);
             const wrapper = document.getElementById('format-wrapper');
             wrapper.classList.toggle('open');
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
@@ -2125,15 +2135,12 @@
            6. ПРЯМОЙ ВЫБОР ИЗ ГАЛЕРЕИ (МАКСИМУМ 3 ФОТО)
            ========================================================================== */
         function triggerGallerySelect() {
-            triggerIconAnim(document.getElementById('icon-plus-btn'), 'anim-flip-active', 480);
             if (base64Images.length >= 3) {
                 showToast('Максимум 3 фото');
                 return;
             }
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
-            setTimeout(() => {
-                document.getElementById('file-input').click();
-            }, 140);
+            document.getElementById('file-input').click();
         }
 
         function handleFilesSelected(event) {
@@ -2185,138 +2192,116 @@
         }
 
         /* ==========================================================================
-           7. НАДЁЖНЫЙ ГОЛОСОВОЙ ВВОД (ИСПРАВЛЕНА РАБОТА ЧЕРЕЗ РАЗ В WEBVIEW)
+           7. НАДЁЖНЫЙ ГОЛОСОВОЙ ВВОД (БЕЗ ЗАВИСАНИЙ ПОСЛЕ 2-ГО ЗАПУСКА В WEBVIEW)
+              - Используем один переиспользуемый экземпляр SpeechRecognition (в iOS/Android
+                WebView создание нового `new webkitSpeechRecognition()` при каждом клике
+                исчерпывает аудио-слот после 2-х запусков, поэтому переиспользуем инстанс)
+              - Снимаем микрофонный захват `getUserMedia` одновременно с SpeechRecognition,
+                чтобы iOS/Android не блокировали аудиоканал между двумя API!
            ========================================================================== */
         let voiceAnimId = null;
-        let audioCtx = null;
-        let analyser = null;
-        let mediaStream = null;
-        let recognition = null;
         let isVoiceActive = false;
-        let voiceSessionToken = 0;
+        let voiceSessionId = 0;
         let voiceBaseText = '';
         let voiceCommittedText = '';
-        let voiceWatchdogTimer = null;
-        let lastSpeechActivityAt = 0;
+        let voiceLatestInterim = '';
+        let voiceRestartTimer = null;
 
-        function teardownSpeechRecognition() {
-            if (voiceWatchdogTimer) {
-                clearInterval(voiceWatchdogTimer);
-                voiceWatchdogTimer = null;
-            }
-            if (recognition) {
-                try {
-                    recognition.onstart = null;
-                    recognition.onresult = null;
-                    recognition.onerror = null;
-                    recognition.onend = null;
-                    recognition.abort();
-                } catch (e) {}
-                recognition = null;
-            }
-        }
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        let sharedRecognition = null;
+        let isRecRunning = false;
 
-        function spawnSpeechRecognition(sessionToken) {
-            if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) return;
+        function ensureSharedRecognition() {
+            if (!SpeechRecognitionAPI) return null;
+            if (sharedRecognition) return sharedRecognition;
 
-            teardownSpeechRecognition();
-
-            const rec = new SpeechRec();
+            const rec = new SpeechRecognitionAPI();
             rec.lang = 'ru-RU';
             rec.interimResults = true;
-            rec.continuous = false; // В мобильном Safari/Telegram WebView continuous=false с циклом перезапуска работает в разы стабильнее и не зависает после 2-го раза
+            rec.continuous = true;
             rec.maxAlternatives = 1;
 
-            let sessionInterim = '';
-
             rec.onstart = () => {
-                lastSpeechActivityAt = Date.now();
+                isRecRunning = true;
             };
 
             rec.onresult = (event) => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
-                lastSpeechActivityAt = Date.now();
-                let interim = '';
+                if (!isVoiceActive) return;
+                let finalChunk = '';
+                let interimChunk = '';
+
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const text = (event.results[i][0]?.transcript || '').trim();
-                    if (!text) continue;
-                    if (event.results[i].isFinal) {
-                        voiceCommittedText = [voiceCommittedText, text].filter(Boolean).join(' ');
-                        sessionInterim = '';
+                    const res = event.results[i];
+                    const txt = (res[0]?.transcript || '').trim();
+                    if (!txt) continue;
+                    if (res.isFinal) {
+                        finalChunk = [finalChunk, txt].filter(Boolean).join(' ');
                     } else {
-                        interim = [interim, text].filter(Boolean).join(' ');
+                        interimChunk = [interimChunk, txt].filter(Boolean).join(' ');
                     }
                 }
-                sessionInterim = interim;
-                const fullText = [voiceBaseText, voiceCommittedText, sessionInterim].filter(Boolean).join(' ');
-                promptInput.value = fullText;
+
+                if (finalChunk) {
+                    voiceCommittedText = [voiceCommittedText, finalChunk].filter(Boolean).join(' ');
+                    voiceLatestInterim = '';
+                } else {
+                    voiceLatestInterim = interimChunk;
+                }
+
+                const assembled = [voiceBaseText, voiceCommittedText, voiceLatestInterim].filter(Boolean).join(' ');
+                promptInput.value = assembled;
                 updateInputState();
             };
 
             rec.onerror = (e) => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
+                isRecRunning = false;
+                if (!isVoiceActive) return;
                 if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-                    showToast('Нет доступа к микрофону');
+                    showToast('Разрешите доступ к микрофону');
                     stopVoiceInput();
                     return;
                 }
-                setTimeout(() => {
-                    if (isVoiceActive && sessionToken === voiceSessionToken) {
-                        spawnSpeechRecognition(sessionToken);
-                    }
-                }, 140);
+                scheduleRecognitionRestart(150);
             };
 
             rec.onend = () => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
-                // Если осталась нефинализированная фраза при закрытии сессии WebView — фиксируем её
-                if (sessionInterim) {
-                    voiceCommittedText = [voiceCommittedText, sessionInterim].filter(Boolean).join(' ');
-                    sessionInterim = '';
+                isRecRunning = false;
+                if (!isVoiceActive) return;
+                if (voiceLatestInterim) {
+                    voiceCommittedText = [voiceCommittedText, voiceLatestInterim].filter(Boolean).join(' ');
+                    voiceLatestInterim = '';
                 }
-                setTimeout(() => {
-                    if (isVoiceActive && sessionToken === voiceSessionToken) {
-                        spawnSpeechRecognition(sessionToken);
-                    }
-                }, 90);
+                scheduleRecognitionRestart(100);
             };
 
-            recognition = rec;
-            try {
-                rec.start();
-            } catch (e) {
-                setTimeout(() => {
-                    if (isVoiceActive && sessionToken === voiceSessionToken) {
-                        spawnSpeechRecognition(sessionToken);
-                    }
-                }, 180);
-            }
-
-            // Watchdog: если WebView молча завис без onend/onresult больше 4.5 сек — принудительно перезапускаем движок
-            voiceWatchdogTimer = setInterval(() => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) {
-                    clearInterval(voiceWatchdogTimer);
-                    voiceWatchdogTimer = null;
-                    return;
-                }
-                if (Date.now() - lastSpeechActivityAt > 4500) {
-                    lastSpeechActivityAt = Date.now();
-                    spawnSpeechRecognition(sessionToken);
-                }
-            }, 1500);
+            sharedRecognition = rec;
+            return rec;
         }
 
-        async function startVoiceInput() {
+        function scheduleRecognitionRestart(delayMs) {
+            if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+            const token = voiceSessionId;
+            voiceRestartTimer = setTimeout(() => {
+                if (!isVoiceActive || token !== voiceSessionId || isRecRunning) return;
+                const rec = ensureSharedRecognition();
+                if (!rec) return;
+                try {
+                    rec.start();
+                } catch (err) {
+                    // Если движок ещё завершает предыдущую сессию — повторяем попытку
+                    scheduleRecognitionRestart(220);
+                }
+            }, delayMs);
+        }
+
+        function startVoiceInput() {
             if (isVoiceActive) return;
             isVoiceActive = true;
-            voiceSessionToken += 1;
-            const currentToken = voiceSessionToken;
+            voiceSessionId += 1;
 
             voiceBaseText = promptInput.value.trim();
             voiceCommittedText = '';
-            lastSpeechActivityAt = Date.now();
+            voiceLatestInterim = '';
 
             document.getElementById('bottom-dock').style.opacity = '0';
             document.getElementById('bottom-dock').style.pointerEvents = 'none';
@@ -2325,51 +2310,37 @@
 
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
 
-            // Сначала запускаем распознавание речи прямо в контексте клика пользователя (важно для iOS Safari / Telegram WebView)
-            spawnSpeechRecognition(currentToken);
-
-            // Параллельно подключаем визуализацию волны (не блокируя SpeechRecognition)
-            let dataArray = null;
-            try {
-                if (mediaStream) {
-                    mediaStream.getTracks().forEach(t => t.stop());
-                    mediaStream = null;
-                }
-                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    if (isVoiceActive && currentToken === voiceSessionToken) {
-                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                        if (audioCtx.state === 'suspended') {
-                            await audioCtx.resume();
-                        }
-                        const source = audioCtx.createMediaStreamSource(mediaStream);
-                        analyser = audioCtx.createAnalyser();
-                        analyser.fftSize = 128;
-                        source.connect(analyser);
-                        dataArray = new Uint8Array(analyser.frequencyBinCount);
+            const rec = ensureSharedRecognition();
+            if (rec) {
+                if (isRecRunning) {
+                    try { rec.stop(); } catch (e) {}
+                    scheduleRecognitionRestart(120);
+                } else {
+                    try {
+                        rec.start();
+                    } catch (e) {
+                        scheduleRecognitionRestart(150);
                     }
                 }
-            } catch (e) {}
+            }
 
+            // Сине-голубая живая волна (не занимает аппаратный микрофон через getUserMedia, чтобы SpeechRecognition работал 100% стабильно)
             const waveCanvas = document.getElementById('voice-wave-canvas');
             const ctx = waveCanvas.getContext('2d');
             waveCanvas.width = window.innerWidth * 2;
             waveCanvas.height = 600;
 
             let phase = 0;
+            let smoothEnergy = 0.22;
             function drawVoiceWave() {
-                if (!isVoiceActive || currentToken !== voiceSessionToken) return;
+                if (!isVoiceActive) return;
                 voiceAnimId = requestAnimationFrame(drawVoiceWave);
 
-                let energy = 0.14;
-                if (analyser && dataArray) {
-                    analyser.getByteFrequencyData(dataArray);
-                    let sum = 0;
-                    for (let i = 0; i < 28; i++) sum += dataArray[i];
-                    energy = Math.max(0.1, (sum / (28 * 255)) * 2.1);
-                } else {
-                    energy = 0.16 + Math.abs(Math.sin(phase * 1.6)) * 0.28;
-                }
+                // Если прямо сейчас идёт распознавание речи (есть interim текст), волна активнее реагирует
+                const targetEnergy = voiceLatestInterim
+                    ? (0.36 + Math.abs(Math.sin(phase * 2.4)) * 0.34)
+                    : (0.16 + Math.abs(Math.sin(phase * 1.4)) * 0.16);
+                smoothEnergy += (targetEnergy - smoothEnergy) * 0.16;
 
                 const w = waveCanvas.width;
                 const h = waveCanvas.height;
@@ -2377,7 +2348,7 @@
 
                 const baseY = h * 0.74;
 
-                const blueAreaGrad = ctx.createLinearGradient(0, baseY - 190 * energy - 70, 0, h);
+                const blueAreaGrad = ctx.createLinearGradient(0, baseY - 190 * smoothEnergy - 70, 0, h);
                 blueAreaGrad.addColorStop(0, 'rgba(147, 197, 253, 0.0)');
                 blueAreaGrad.addColorStop(0.28, 'rgba(59, 130, 246, 0.56)');
                 blueAreaGrad.addColorStop(0.62, 'rgba(37, 99, 235, 0.62)');
@@ -2398,8 +2369,8 @@
                     const norm = x / w;
                     const env = Math.sin(norm * Math.PI);
                     const wave =
-                        Math.sin(norm * 6.0 + phase) * 50 * energy * env +
-                        Math.cos(norm * 10.5 - phase * 1.3) * 24 * energy * env;
+                        Math.sin(norm * 6.0 + phase) * 52 * smoothEnergy * env +
+                        Math.cos(norm * 10.5 - phase * 1.3) * 24 * smoothEnergy * env;
                     ctx.lineTo(x, baseY - wave - 12);
                 }
                 ctx.lineTo(w, h);
@@ -2414,8 +2385,8 @@
                     const norm = x / w;
                     const env = Math.sin(norm * Math.PI);
                     const wave =
-                        Math.sin(norm * 6.0 + phase) * 46 * energy * env +
-                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * energy * env;
+                        Math.sin(norm * 6.0 + phase) * 48 * smoothEnergy * env +
+                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * smoothEnergy * env;
                     ctx.lineTo(x, baseY - wave);
                 }
                 ctx.lineTo(w, h);
@@ -2428,8 +2399,8 @@
                     const norm = x / w;
                     const env = Math.sin(norm * Math.PI);
                     const wave =
-                        Math.sin(norm * 6.0 + phase) * 46 * energy * env +
-                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * energy * env;
+                        Math.sin(norm * 6.0 + phase) * 48 * smoothEnergy * env +
+                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * smoothEnergy * env;
                     if (x === 0) ctx.moveTo(x, baseY - wave);
                     else ctx.lineTo(x, baseY - wave);
                 }
@@ -2440,7 +2411,7 @@
                 ctx.stroke();
                 ctx.shadowBlur = 0;
 
-                phase += 0.085;
+                phase += 0.09;
             }
             drawVoiceWave();
         }
@@ -2448,23 +2419,19 @@
         function stopVoiceInput() {
             if (!isVoiceActive) return;
             isVoiceActive = false;
-            voiceSessionToken += 1;
+            voiceSessionId += 1;
 
+            if (voiceRestartTimer) {
+                clearTimeout(voiceRestartTimer);
+                voiceRestartTimer = null;
+            }
             if (voiceAnimId) {
                 cancelAnimationFrame(voiceAnimId);
                 voiceAnimId = null;
             }
-            teardownSpeechRecognition();
-
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(t => t.stop());
-                mediaStream = null;
+            if (sharedRecognition && isRecRunning) {
+                try { sharedRecognition.stop(); } catch (e) {}
             }
-            if (audioCtx) {
-                try { audioCtx.close(); } catch (e) {}
-                audioCtx = null;
-            }
-            analyser = null;
 
             document.getElementById('voice-overlay').classList.remove('active');
             document.getElementById('bottom-dock').style.opacity = '1';
@@ -2474,7 +2441,7 @@
         }
 
         /* ==========================================================================
-           8. GENERATION FLOW (3D DIAMOND CRAFTING + DISSOLVE TO RESULT)
+           8. GENERATION FLOW (УВЕЛИЧЕННАЯ ДЛИТЕЛЬНОСТЬ ТЕСТОВОЙ АНИМАЦИИ ОГРАНКИ)
            ========================================================================== */
         const DEMO_SAMPLE_IMAGES = {
             portrait: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
@@ -2500,6 +2467,7 @@
 
             switchScreen('screen-create');
             document.body.classList.add('is-generating');
+            syncHomeAmbientEffects();
             DiamondEngine.startCrafting();
 
             const finishAndShowResult = (imgUrl) => {
@@ -2539,11 +2507,12 @@
                 });
             };
 
+            // Увеличенная длительность тестовой генерации (8.2 секунды), чтобы успеть посмотреть полный цикл работы всех инструментов
             if (!userId || !isBotConnected) {
                 setTimeout(() => {
                     const demoUrl = DEMO_SAMPLE_IMAGES[currentFormat] || DEMO_SAMPLE_IMAGES.portrait;
                     finishAndShowResult(demoUrl);
-                }, 4200);
+                }, 8200);
                 return;
             }
 
@@ -2574,6 +2543,7 @@
                 if (data.error) {
                     document.body.classList.remove('is-generating');
                     DiamondEngine.resetToIdle();
+                    syncHomeAmbientEffects();
                     if (tg) tg.showAlert(data.error);
                     else showToast(data.error);
                     switchScreen(isUpscale ? 'screen-result' : 'screen-create');
@@ -2585,7 +2555,7 @@
                 setTimeout(() => {
                     const demoUrl = DEMO_SAMPLE_IMAGES[currentFormat] || DEMO_SAMPLE_IMAGES.portrait;
                     finishAndShowResult(demoUrl);
-                }, 3200);
+                }, 7600);
             }
         }
 
@@ -2617,7 +2587,6 @@
         }
 
         function handleBalanceClick() {
-            triggerIconAnim(document.getElementById('icon-balance-token'), 'anim-token-active', 620);
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
             showToast('Пополнение баланса скоро будет доступно');
         }
@@ -2649,12 +2618,9 @@
         }
 
         function openHistoryScreen() {
-            triggerIconAnim(document.getElementById('icon-history-btn'), 'anim-history-active', 500);
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
-            setTimeout(() => {
-                switchScreen('screen-history');
-                loadHistory();
-            }, 180);
+            switchScreen('screen-history');
+            loadHistory();
         }
 
         async function loadHistory() {
