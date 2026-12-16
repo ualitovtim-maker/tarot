@@ -14,7 +14,8 @@
             --accent-deep: #3B82F6;
             --safe-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)) + 44px);
             --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
-            --kb-offset: 0px;
+            --app-height: 100vh;
+            --kb-shift: 0px;
         }
 
         * {
@@ -23,13 +24,17 @@
             user-select: none;
         }
 
+        /* Жёсткая фиксация корневого окна под реальную высоту экрана (устраняет сжатие/прыжки всего Mini App при выезде клавиатуры) */
         html, body {
             margin: 0;
             padding: 0;
             position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: var(--app-height);
+            min-height: var(--app-height);
+            max-height: var(--app-height);
             background-color: #000000;
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
@@ -38,17 +43,17 @@
             touch-action: pan-y;
         }
 
-        /* Нижнее сине-голубое свечение и градиент под строкой ввода — всегда активны на главном меню */
+        /* Нижнее сине-голубое свечение под строкой ввода */
         .ambient-bottom-aura {
             position: fixed;
-            bottom: 0;
+            top: calc(var(--app-height) * 0.48);
             left: 0;
             right: 0;
-            height: 52vh;
+            height: calc(var(--app-height) * 0.52);
             pointer-events: none;
             z-index: 3;
             background: radial-gradient(125% 75% at 50% 100%, rgba(56, 145, 255, 0.56) 0%, rgba(37, 99, 235, 0.28) 38%, rgba(15, 23, 42, 0.06) 68%, rgba(0, 0, 0, 0) 100%);
-            transition: opacity 0.35s ease;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .ambient-bottom-aura::before {
@@ -63,20 +68,24 @@
             filter: blur(26px);
         }
 
-        /* Свечение строго по центру за алмазом — всегда активно на главном меню */
+        body.is-generating .ambient-bottom-aura {
+            opacity: 0 !important;
+        }
+
+        /* Свечение строго по центру за алмазом (зафиксировано в пикселях через --app-height) */
         .ambient-center-glow {
             position: fixed;
-            top: 50%;
+            top: calc(var(--app-height) * 0.5);
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 240px;
-            height: 240px;
+            width: 280px;
+            height: 280px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(147, 197, 253, 0.36) 0%, rgba(56, 130, 246, 0.16) 44%, rgba(0, 0, 0, 0) 72%);
-            filter: blur(18px);
+            background: radial-gradient(circle, rgba(147, 197, 253, 0.38) 0%, rgba(56, 130, 246, 0.16) 44%, rgba(0, 0, 0, 0) 72%);
+            filter: blur(20px);
             pointer-events: none;
             z-index: 3;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* Apple Liquid Glass */
@@ -105,30 +114,40 @@
 
         .liquid-pill {
             border-radius: 9999px;
-            transition: transform 0.18s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        .liquid-pill:active {
-            transform: scale(0.95);
-        }
-
-        /* Screens & iOS Swipe Back */
+        /* Screens & Smooth Transitions (История, Результат, Свайп назад) */
         .screen {
             position: fixed;
-            inset: 0;
-            display: none;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: var(--app-height);
+            display: flex;
             flex-direction: column;
             z-index: 6;
             background-color: transparent;
-            will-change: transform;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
         }
         .screen.active {
-            display: flex;
+            opacity: 1;
+            pointer-events: auto;
         }
+
         .subscreen-panel {
             background-color: #000000;
-            box-shadow: -12px 0 36px rgba(0, 0, 0, 0.85);
+            box-shadow: -16px 0 42px rgba(0, 0, 0, 0.9);
             z-index: 25;
+            transform: translate3d(100%, 0, 0);
+            opacity: 1;
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .subscreen-panel.active {
+            transform: translate3d(0, 0, 0);
+            pointer-events: auto;
         }
 
         /* Header */
@@ -142,7 +161,7 @@
             flex-direction: column;
             gap: 12px;
             z-index: 20;
-            transition: opacity 0.4s ease;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .top-row {
@@ -160,14 +179,13 @@
         }
 
         .glass-circle-btn {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: transform 0.18s ease;
         }
 
         .outside-label {
@@ -207,8 +225,8 @@
         }
 
         .profile-circle {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             padding: 2px;
             cursor: pointer;
@@ -224,16 +242,10 @@
             object-fit: cover;
         }
 
-        /* ==========================================================================
-           CUSTOM ICON IMAGES (увеличены в 1.25 раза) & MICRO-ANIMATIONS
-           ========================================================================== */
         .icon-img-wrap {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 27.5px;
-            height: 27.5px;
-            transform-style: preserve-3d;
         }
         .icon-img-wrap img {
             width: 100%;
@@ -243,54 +255,12 @@
             pointer-events: none;
         }
 
-        @keyframes animTokenSpinJump {
-            0% { transform: translateY(0) rotateY(0deg) scale(1); }
-            35% { transform: translateY(-6px) rotateY(180deg) scale(1.15); }
-            70% { transform: translateY(1px) rotateY(360deg) scale(0.95); }
-            100% { transform: translateY(0) rotateY(360deg) scale(1); }
-        }
-        .anim-token-active {
-            animation: animTokenSpinJump 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animHistoryPulseSpin {
-            0% { transform: scale(1) rotate(0deg); }
-            45% { transform: scale(0.82) rotate(-35deg); }
-            80% { transform: scale(1.06) rotate(10deg); }
-            100% { transform: scale(1) rotate(0deg); }
-        }
-        .anim-history-active {
-            animation: animHistoryPulseSpin 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animFlipSide {
-            0% { transform: perspective(160px) rotateY(0deg) scale(1); }
-            45% { transform: perspective(160px) rotateY(90deg) scale(0.92); }
-            100% { transform: perspective(160px) rotateY(0deg) scale(1); }
-        }
-        .anim-flip-active {
-            animation: animFlipSide 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animPhotoBounce {
-            0% { transform: scale(1) translateY(0); }
-            40% { transform: scale(1.14) translateY(-1.5px); }
-            100% { transform: scale(1) translateY(0); }
-        }
-        .anim-photo-active {
-            animation: animPhotoBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes animVideoNod {
-            0% { transform: rotate(0deg) translateY(0); }
-            32% { transform: rotate(16deg) translateY(2px); }
-            68% { transform: rotate(-10deg) translateY(-1.5px); }
-            100% { transform: rotate(0deg) translateY(0); }
-        }
-        .anim-video-active {
-            transform-origin: 45% 50%;
-            animation: animVideoNod 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        .icon-video-size { width: 32px; height: 32px; }
+        .icon-photo-size { width: 29.5px; height: 29.5px; }
+        .icon-token-size { width: 30px; height: 30px; }
+        .icon-formats-size { width: 28px; height: 28px; }
+        .icon-history-size { width: 26.25px; height: 26.25px; }
+        .icon-plus-size { width: 26px; height: 26px; }
 
         .avatar-eye-left, .avatar-eye-right {
             transition: opacity 0.2s ease, transform 0.16s ease;
@@ -304,19 +274,19 @@
             animation: animWinkRight 0.45s ease-in-out;
         }
 
-        /* Segmented Control */
+        /* Segmented Control (Своя идея / Шаблоны) — плавное скольжение индикатора от края до края без телепортации */
         .segmented-wrapper {
             position: relative;
-            display: flex;
+            display: block;
             width: 100%;
             height: 40px;
-            padding: 3px;
             border-radius: 9999px;
             background: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(201, 231, 255, 0.03) 50%, rgba(255, 255, 255, 0.06) 100%);
             backdrop-filter: blur(28px) saturate(180%);
             -webkit-backdrop-filter: blur(28px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0.5px rgba(255, 255, 255, 0.42), inset 0 -1px 1px rgba(201, 231, 255, 0.15);
+            overflow: hidden;
         }
 
         .segmented-indicator {
@@ -324,7 +294,7 @@
             top: 3px;
             left: 3px;
             width: calc(50% - 3px);
-            height: calc(100% - 6px);
+            height: 32px;
             border-radius: 9999px;
             background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(201, 231, 255, 0.07) 55%, rgba(56, 189, 248, 0.08) 100%);
             border: 1px solid rgba(255, 255, 255, 0.34);
@@ -332,21 +302,35 @@
                 0 2px 12px rgba(0, 0, 0, 0.25),
                 inset 0 1px 0.5px rgba(255, 255, 255, 0.65),
                 inset 0 -1px 2px rgba(201, 231, 255, 0.22);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translate3d(0, 0, 0);
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
             z-index: 1;
+            pointer-events: none;
+        }
+
+        .segmented-wrapper.is-templates .segmented-indicator {
+            transform: translate3d(100%, 0, 0);
+        }
+
+        .segmented-tabs-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
         }
 
         .segmented-tab {
-            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 13px;
             font-weight: 500;
             color: rgba(255, 255, 255, 0.58);
-            z-index: 2;
             cursor: pointer;
-            transition: color 0.3s ease;
+            transition: color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .segmented-tab.active {
@@ -354,16 +338,19 @@
             font-weight: 600;
         }
 
-        /* 3D Diamond Stage — строго по центру, неподвижно при открытии клавиатуры */
+        /* 3D Diamond Stage — жёстко зафиксирован под --app-height, не сжимается и не двигается при появлении клавиатуры */
         #diamond-stage {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: var(--app-height);
             z-index: 4;
             pointer-events: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         #diamond-canvas {
@@ -372,15 +359,15 @@
             display: block;
         }
 
-        /* Надпись чуть ниже середины экрана, более толстым шрифтом, неподвижна при клавиатуре */
+        /* Надпись "Какое фото создадим?" — зафиксирована относительно полной высоты --app-height, не прыгает от клавиатуры */
         .hero-under-diamond {
             position: fixed;
-            top: 59%;
+            top: calc(var(--app-height) * 0.615);
             left: 50%;
             transform: translateX(-50%);
             pointer-events: none;
             z-index: 7;
-            transition: opacity 0.32s ease;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
             width: 100%;
             text-align: center;
         }
@@ -393,23 +380,29 @@
             text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88);
         }
 
-        /* Templates Grid View */
+        /* Templates Grid View (плавное появление/скрытие без резких рывков) */
         #templates-view {
             position: fixed;
             top: calc(var(--safe-top) + 112px);
             left: 0;
             right: 0;
-            bottom: 0;
+            height: calc(var(--app-height) - var(--safe-top) - 112px);
             padding: 8px 16px calc(24px + var(--safe-bottom)) 16px;
             overflow-y: auto;
-            display: none;
+            display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 12px;
             z-index: 10;
             -webkit-overflow-scrolling: touch;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate3d(18px, 0, 0);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #templates-view.active {
-            display: grid;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0);
         }
 
         .template-card {
@@ -420,10 +413,6 @@
             justify-content: space-between;
             min-height: 155px;
             cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-        .template-card:active {
-            transform: scale(0.96);
         }
         .template-preview {
             width: 100%;
@@ -437,19 +426,23 @@
             overflow: hidden;
         }
 
-        /* Bottom Dock — при появлении клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История */
+        /* Bottom Dock — зафиксирован относительно --app-height, при клавиатуре поднимаются только строка ввода, Формат и История */
         .bottom-dock {
             position: fixed;
             left: 0;
             right: 0;
-            bottom: 0;
-            padding: 0 16px calc(16px + var(--safe-bottom)) 16px;
+            top: calc(var(--app-height) - var(--kb-shift));
+            transform: translate3d(0, -100%, 0);
+            padding: 0 16px calc(14px + var(--safe-bottom)) 16px;
             display: flex;
             flex-direction: column;
             gap: 10px;
             z-index: 30;
-            transform: translateY(calc(var(--kb-offset) * -1));
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+            transition: top 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.kb-open .bottom-dock {
+            padding-bottom: 10px;
         }
 
         .action-controls-row {
@@ -457,7 +450,7 @@
             align-items: flex-end;
             justify-content: space-between;
             position: relative;
-            min-height: 42px;
+            min-height: 44px;
         }
 
         /* Attached Thumbnails Bar */
@@ -506,7 +499,7 @@
             z-index: 5;
         }
 
-        /* Format Morphing Menu */
+        /* Format Morphing Menu — сверхплавное раскрытие и закрытие */
         .format-wrapper {
             position: relative;
             display: flex;
@@ -518,7 +511,9 @@
             align-items: center;
             gap: 9px;
             cursor: pointer;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 35;
         }
 
@@ -531,19 +526,19 @@
             overflow: hidden;
             max-width: 90px;
             opacity: 1;
-            transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.3s ease;
+            transition: max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .format-wrapper.open .format-trigger-group {
             opacity: 0;
             pointer-events: none;
-            transform: scale(0.88);
+            transform: translate3d(0, -6px, 0) scale(0.9);
         }
 
         .format-wrapper.open .format-label-text {
             max-width: 0;
             opacity: 0;
-            transform: translateX(-12px);
+            transform: translateX(-14px);
         }
 
         .format-dropdown-stack {
@@ -554,17 +549,7 @@
             flex-direction: column;
             gap: 9px;
             pointer-events: none;
-            opacity: 0;
-            transform: translateY(10px) scale(0.92);
-            transform-origin: bottom left;
-            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 40;
-        }
-
-        .format-wrapper.open .format-dropdown-stack {
-            pointer-events: auto;
-            opacity: 1;
-            transform: translateY(0) scale(1);
         }
 
         .format-option-row {
@@ -572,6 +557,25 @@
             align-items: center;
             gap: 10px;
             cursor: pointer;
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.88);
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .format-wrapper.open .format-dropdown-stack {
+            pointer-events: auto;
+        }
+
+        .format-wrapper.open .format-option-row {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+        .format-wrapper.open .format-option-row:nth-child(3) { transition-delay: 0.02s; }
+        .format-wrapper.open .format-option-row:nth-child(2) { transition-delay: 0.06s; }
+        .format-wrapper.open .format-option-row:nth-child(1) { transition-delay: 0.1s; }
+
+        .format-option-row .glass-circle-btn {
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
         .format-option-row.selected .glass-circle-btn {
@@ -587,6 +591,7 @@
             color: rgba(255, 255, 255, 0.85);
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
             white-space: nowrap;
+            transition: color 0.35s ease;
         }
 
         .format-option-row.selected .format-option-plain-label {
@@ -595,8 +600,8 @@
         }
 
         .history-btn {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -665,10 +670,6 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
-            transition: transform 0.18s ease;
-        }
-        .voice-btn:active {
-            transform: scale(0.9);
         }
 
         .send-token-btn {
@@ -686,33 +687,36 @@
             box-shadow: 0 4px 16px rgba(59, 130, 246, 0.45);
             cursor: pointer;
             flex-shrink: 0;
-            animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .send-token-btn.visible {
             display: flex;
         }
-        .send-token-btn:active {
-            transform: scale(0.94);
-        }
 
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.75); }
+            0% { opacity: 0; transform: scale(0.8); }
             100% { opacity: 1; transform: scale(1); }
         }
 
         /* Voice Wave Overlay */
         #voice-overlay {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: var(--app-height);
             z-index: 45;
-            display: none;
+            display: flex;
             flex-direction: column;
             justify-content: flex-end;
             align-items: center;
-            pointer-events: auto;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #voice-overlay.active {
-            display: flex;
+            opacity: 1;
+            pointer-events: auto;
         }
 
         .voice-hint-text {
@@ -765,15 +769,6 @@
             overflow-y: auto;
             padding: 4px 16px calc(32px + var(--safe-bottom)) 16px;
             -webkit-overflow-scrolling: touch;
-        }
-
-        @keyframes dissolveIn {
-            0% { opacity: 0; filter: blur(12px); transform: scale(0.985); }
-            100% { opacity: 1; filter: blur(0px); transform: scale(1); }
-        }
-
-        #screen-result.dissolve-enter {
-            animation: dissolveIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .result-card-wrapper {
@@ -848,7 +843,10 @@
         /* Fullscreen Modal */
         #image-modal {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: var(--app-height);
             background: rgba(0, 0, 0, 0.96);
             z-index: 100;
             display: none;
@@ -879,7 +877,7 @@
     <div class="ambient-bottom-aura" id="bottom-glow"></div>
     <div id="toast-msg" class="liquid-glass liquid-toast">Уведомление</div>
 
-    <!-- 3D DIAMOND CANVAS (Собственная процедурная 3D-модель огранённого и необработанного алмаза) -->
+    <!-- 3D DIAMOND CANVAS -->
     <div id="diamond-stage">
         <canvas id="diamond-canvas"></canvas>
     </div>
@@ -889,24 +887,24 @@
         <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
         <div class="top-header">
             <div class="top-row">
-                <!-- Переключатель режима: video.png / photo.png (увеличены в 1.25 раза) -->
+                <!-- Переключатель режима: video.png / photo.png -->
                 <div id="video-mode-btn" class="mode-toggle-group" onclick="toggleGenerationMode()">
                     <div class="liquid-glass glass-circle-btn">
-                        <div id="icon-mode-video" class="icon-img-wrap">
+                        <div id="icon-mode-video" class="icon-img-wrap icon-video-size">
                             <img src="video.png" alt="Video">
                         </div>
-                        <div id="icon-mode-photo" class="icon-img-wrap" style="display:none;">
+                        <div id="icon-mode-photo" class="icon-img-wrap icon-photo-size" style="display:none;">
                             <img src="photo.png" alt="Photo">
                         </div>
                     </div>
                     <span id="mode-toggle-label" class="outside-label">Генерация видео</span>
                 </div>
 
-                <!-- Правая группа: Баланс (token.png в 1.25x) и Аватар профиля -->
+                <!-- Правая группа: Баланс и Аватар профиля -->
                 <div class="top-right-group">
                     <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                         <div class="balance-plus">+</div>
-                        <div id="icon-balance-token" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
+                        <div id="icon-balance-token" class="icon-img-wrap icon-token-size">
                             <img src="token.png" alt="Token">
                         </div>
                         <span id="token-balance" style="font-size: 14px; font-weight: 600; color: #ffffff;">--</span>
@@ -926,15 +924,17 @@
                 </div>
             </div>
 
-            <!-- Переключалка: Своя идея / Шаблоны -->
-            <div class="segmented-wrapper">
+            <!-- Переключалка: Своя идея / Шаблоны (плавный ползунок без телепортации) -->
+            <div class="segmented-wrapper" id="segmented-wrapper">
                 <div class="segmented-indicator" id="segmented-indicator"></div>
-                <div class="segmented-tab active" id="tab-idea" onclick="switchHomeTab('idea')">Своя идея</div>
-                <div class="segmented-tab" id="tab-templates" onclick="switchHomeTab('templates')">Шаблоны</div>
+                <div class="segmented-tabs-grid">
+                    <div class="segmented-tab active" id="tab-idea" onclick="switchHomeTab('idea')">Своя идея</div>
+                    <div class="segmented-tab" id="tab-templates" onclick="switchHomeTab('templates')">Шаблоны</div>
+                </div>
             </div>
         </div>
 
-        <!-- НАДПИСЬ ЧУТЬ НИЖЕ СЕРЕДИНЫ И БОЛЕЕ ТОЛСТЫМ ШРИФТОМ -->
+        <!-- НАДПИСЬ ЧУТЬ НИЖЕ СЕРЕДИНЫ -->
         <div class="hero-under-diamond" id="center-hero">
             <div class="hero-title" id="hero-title">Какое фото создадим?</div>
         </div>
@@ -942,13 +942,13 @@
         <!-- СПИСОК ШАБЛОНОВ -->
         <div id="templates-view"></div>
 
-        <!-- НИЖНИЙ ДОК (поднимается при клавиатуре только строка ввода + Формат + История) -->
+        <!-- НИЖНИЙ ДОК -->
         <div class="bottom-dock" id="bottom-dock">
             <div class="action-controls-row">
                 <div class="format-wrapper" id="format-wrapper">
                     <div class="format-trigger-group" onclick="toggleFormatMenu(event)">
                         <div class="liquid-glass glass-circle-btn">
-                            <div id="icon-format-trigger" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
+                            <div id="icon-format-trigger" class="icon-img-wrap icon-formats-size">
                                 <img src="formats.png" alt="Formats">
                             </div>
                         </div>
@@ -983,9 +983,9 @@
                     </div>
                 </div>
 
-                <!-- Кнопка История (history.png в 1.25x) -->
+                <!-- Кнопка История -->
                 <div class="liquid-glass history-btn" onclick="openHistoryScreen()">
-                    <div id="icon-history-btn" class="icon-img-wrap" style="width: 26.25px; height: 26.25px;">
+                    <div id="icon-history-btn" class="icon-img-wrap icon-history-size">
                         <img src="history.png" alt="History">
                     </div>
                 </div>
@@ -996,9 +996,8 @@
 
             <!-- Нижняя Liquid Glass строка ввода -->
             <div class="input-bar-container">
-                <!-- plus.png в 1.25x -->
                 <div class="attach-plain-btn" onclick="triggerGallerySelect()">
-                    <div id="icon-plus-btn" class="icon-img-wrap" style="width: 23.75px; height: 23.75px;">
+                    <div id="icon-plus-btn" class="icon-img-wrap icon-plus-size">
                         <img src="plus.png" alt="+">
                     </div>
                 </div>
@@ -1019,7 +1018,7 @@
 
                 <!-- Кнопка отправки -->
                 <div class="send-token-btn" id="send-prompt-btn" onclick="triggerGeneration(false)">
-                    <img src="token.png" alt="" style="width: 18.75px; height: 18.75px; object-fit: contain; filter: brightness(0) invert(1);">
+                    <img src="token.png" alt="" style="width: 21px; height: 21px; object-fit: contain; filter: brightness(0) invert(1);">
                     <span id="send-cost-label">1</span>
                 </div>
             </div>
@@ -1044,10 +1043,10 @@
             <div class="top-right-group">
                 <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                     <div class="balance-plus">+</div>
-                    <img src="token.png" alt="Token" style="width: 21.25px; height: 21.25px; object-fit: contain;">
+                    <img src="token.png" alt="Token" style="width: 26px; height: 26px; object-fit: contain;">
                     <span id="token-balance-res" style="font-size: 13px; font-weight: 600;">--</span>
                 </div>
-                <div class="liquid-glass profile-circle" style="width: 38px; height: 38px;" onclick="handleProfileClick()">
+                <div class="liquid-glass profile-circle" style="width: 40px; height: 40px;" onclick="handleProfileClick()">
                     <img id="tg-user-avatar-res" src="" alt="Profile" style="display:none;">
                     <svg id="tg-default-avatar-res" width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <circle cx="12" cy="12" r="10" fill="#4D85F2"/>
@@ -1068,7 +1067,7 @@
             </div>
 
             <div class="liquid-glass result-secondary-btn" id="btn-upscale" onclick="triggerGeneration(true)">
-                <img src="token.png" alt="" style="width: 20px; height: 20px; object-fit: contain;">
+                <img src="token.png" alt="" style="width: 24px; height: 24px; object-fit: contain;">
                 <span>Преобразовать в 4K (3 токена)</span>
             </div>
 
@@ -1118,7 +1117,7 @@
             </div>
             <div class="liquid-glass liquid-pill balance-pill" onclick="handleBalanceClick()">
                 <div class="balance-plus">+</div>
-                <img src="token.png" alt="Token" style="width: 21.25px; height: 21.25px; object-fit: contain;">
+                <img src="token.png" alt="Token" style="width: 26px; height: 26px; object-fit: contain;">
                 <span id="token-balance-hist" style="font-size: 13px; font-weight: 600;">--</span>
             </div>
         </div>
@@ -1147,9 +1146,21 @@
 
     <script>
         /* ==========================================================================
-           1. TELEGRAM WEBAPP FULLSCREEN & SMOOTH KEYBOARD HANDLING
+           1. TELEGRAM WEBAPP FULLSCREEN & LOCKED APP HEIGHT (КЛАВИАТУРА ПОВЕРХ БЕЗ ПРЫЖКОВ)
            ========================================================================== */
         const tg = window.Telegram ? window.Telegram.WebApp : null;
+        const promptInputEl = document.getElementById('prompt-input');
+
+        let lockedAppHeight = window.innerHeight;
+
+        function lockAppDimensions() {
+            const h = (tg && tg.viewportStableHeight) ? tg.viewportStableHeight : window.innerHeight;
+            if (h > 300) {
+                lockedAppHeight = h;
+                document.documentElement.style.setProperty('--app-height', lockedAppHeight + 'px');
+            }
+        }
+        lockAppDimensions();
 
         function forceTelegramFullscreen() {
             if (!tg) return;
@@ -1172,6 +1183,11 @@
                     tg.setBottomBarColor('#000000');
                 }
             } catch (e) {}
+            setTimeout(() => {
+                if (document.activeElement !== promptInputEl) {
+                    lockAppDimensions();
+                }
+            }, 120);
         }
 
         forceTelegramFullscreen();
@@ -1180,6 +1196,9 @@
             tg.onEvent('viewportChanged', () => {
                 if (!tg.isExpanded) {
                     try { tg.expand(); } catch (e) {}
+                }
+                if (document.activeElement !== promptInputEl) {
+                    lockAppDimensions();
                 }
             });
             tg.onEvent('fullscreenFailed', () => {
@@ -1192,44 +1211,61 @@
             document.removeEventListener('pointerdown', onFirstGesture);
         }, { once: true });
 
-        // При открытии клавиатуры поднимаются ТОЛЬКО строка ввода, Формат и История; всё остальное неподвижно
-        const promptInputEl = document.getElementById('prompt-input');
-        let baseViewportHeight = window.innerHeight;
-
-        function syncKeyboardOffset() {
+        // Отслеживаем только появление клавиатуры, чтобы сдвинуть вверх ТОЛЬКО bottom-dock ровно над клавиатурой
+        function handleKeyboardViewportChange() {
             if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0) {
                 window.scrollTo(0, 0);
                 document.documentElement.scrollTop = 0;
                 document.body.scrollTop = 0;
             }
+
             const vv = window.visualViewport;
             if (!vv) return;
 
-            if (document.activeElement !== promptInputEl) {
-                baseViewportHeight = Math.max(baseViewportHeight, vv.height);
+            const isFocused = (document.activeElement === promptInputEl);
+            if (!isFocused) {
+                document.body.classList.remove('kb-open');
+                document.documentElement.style.setProperty('--kb-shift', '0px');
+                if (vv.height > lockedAppHeight) {
+                    lockedAppHeight = vv.height;
+                    document.documentElement.style.setProperty('--app-height', lockedAppHeight + 'px');
+                }
+                return;
             }
-            const diff = Math.max(0, baseViewportHeight - vv.height - vv.offsetTop);
-            const kbShift = diff > 60 ? diff : 0;
-            document.documentElement.style.setProperty('--kb-offset', kbShift + 'px');
+
+            // Высота клавиатуры = разница между зафиксированной высотой экрана и видимой областью над клавиатурой
+            const kbHeight = Math.max(0, lockedAppHeight - vv.height);
+            if (kbHeight > 80) {
+                document.body.classList.add('kb-open');
+                document.documentElement.style.setProperty('--kb-shift', kbHeight + 'px');
+            } else {
+                document.body.classList.remove('kb-open');
+                document.documentElement.style.setProperty('--kb-shift', '0px');
+            }
         }
 
         if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', syncKeyboardOffset);
-            window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
+            window.visualViewport.addEventListener('resize', handleKeyboardViewportChange);
+            window.visualViewport.addEventListener('scroll', () => {
+                window.scrollTo(0, 0);
+                handleKeyboardViewportChange();
+            });
         }
 
         promptInputEl.addEventListener('focus', () => {
-            setTimeout(syncKeyboardOffset, 50);
-            setTimeout(syncKeyboardOffset, 200);
+            setTimeout(handleKeyboardViewportChange, 50);
+            setTimeout(handleKeyboardViewportChange, 180);
+            setTimeout(handleKeyboardViewportChange, 350);
         });
 
         promptInputEl.addEventListener('blur', () => {
-            document.documentElement.style.setProperty('--kb-offset', '0px');
+            document.body.classList.remove('kb-open');
+            document.documentElement.style.setProperty('--kb-shift', '0px');
             window.scrollTo(0, 0);
         });
 
         /* ==========================================================================
-           2. iOS NATIVE EDGE SWIPE-BACK GESTURE
+           2. iOS NATIVE EDGE SWIPE-BACK GESTURE (ПЛАВНЫЙ ВОЗВРАТ СВАЙПОМ ВПРАВО)
            ========================================================================== */
         function attachIosSwipeBack(el, onBackCallback) {
             if (!el) return;
@@ -1242,7 +1278,7 @@
             el.addEventListener('touchstart', (e) => {
                 if (e.touches.length !== 1) return;
                 const touch = e.touches[0];
-                if (touch.clientX <= 42) {
+                if (touch.clientX <= 46) {
                     startX = touch.clientX;
                     startY = touch.clientY;
                     currentDX = 0;
@@ -1261,10 +1297,11 @@
                 if (!isHorizontalSwipe) {
                     if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
                         isTracking = false;
+                        el.style.transition = '';
                         el.style.transform = '';
                         return;
                     }
-                    if (dx > 10) {
+                    if (dx > 8) {
                         isHorizontalSwipe = true;
                     }
                 }
@@ -1278,21 +1315,23 @@
             el.addEventListener('touchend', () => {
                 if (!isTracking) return;
                 isTracking = false;
-                el.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-                if (isHorizontalSwipe && currentDX > window.innerWidth * 0.28) {
-                    el.style.transform = `translate3d(${window.innerWidth}px, 0, 0)`;
+                el.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+                if (isHorizontalSwipe && currentDX > window.innerWidth * 0.25) {
+                    el.style.transform = `translate3d(100%, 0, 0)`;
                     if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
                     setTimeout(() => {
-                        el.style.transition = 'none';
-                        el.style.transform = '';
                         onBackCallback();
-                    }, 260);
+                        setTimeout(() => {
+                            el.style.transition = '';
+                            el.style.transform = '';
+                        }, 60);
+                    }, 320);
                 } else {
                     el.style.transform = 'translate3d(0, 0, 0)';
                     setTimeout(() => {
                         el.style.transition = '';
                         el.style.transform = '';
-                    }, 280);
+                    }, 380);
                 }
             }, { passive: true });
 
@@ -1384,52 +1423,41 @@
             });
         }
 
-        function triggerIconAnim(el, className, duration = 600) {
-            if (!el) return;
-            el.classList.remove(className);
-            void el.offsetWidth;
-            el.classList.add(className);
-            setTimeout(() => el.classList.remove(className), duration);
-        }
-
-        // Синхронизация видимости центрального свечения за алмазом и нижнего градиента
         function syncHomeAmbientEffects() {
             const onMainIdea = document.getElementById('screen-create').classList.contains('active') && currentHomeTab === 'idea';
             const centerGlow = document.getElementById('center-glow');
             const bottomGlow = document.getElementById('bottom-glow');
             if (centerGlow) {
-                centerGlow.style.display = 'block';
                 centerGlow.style.opacity = onMainIdea ? '1' : '0';
             }
             if (bottomGlow) {
-                bottomGlow.style.display = 'block';
-                bottomGlow.style.opacity = onMainIdea ? '1' : '0';
+                bottomGlow.style.opacity = (onMainIdea && !document.body.classList.contains('is-generating')) ? '1' : '0';
             }
         }
 
         /* ==========================================================================
-           4. PROCEDURAL REALISTIC 3D DIAMOND & ROUGH STONE ENGINE (THREE.JS)
-              - Уменьшен в 2 раза (scale 0.28), строго по центру (0, 0, 0)
-              - Без боковых наклонов (rotX = 0, rotZ = 0, вращение только вокруг вертикальной оси Y)
-              - Реалистичный стеклянный бриллиант и неровный необработанный камень
+           4. PHOTOREALISTIC ROUND BRILLIANT DIAMOND (как на IMG_9303_2.JPG)
+              & ROUNDED-RECTANGULAR UNEVEN ROUGH DIAMOND STONE
            ========================================================================== */
         const DiamondEngine = (() => {
             const canvas = document.getElementById('diamond-canvas');
             const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(window.innerWidth, lockedAppHeight);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.5;
+            renderer.toneMappingExposure = 1.62;
 
             const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
-            camera.position.set(0, 0.18, 7.8);
+            const camera = new THREE.PerspectiveCamera(32, window.innerWidth / lockedAppHeight, 0.1, 100);
+            // Слегка приподнятая точка обзора, чтобы хорошо читались и корона (верхние грани), и павильон, как на референсе IMG_9303_2.JPG
+            camera.position.set(0, 1.35, 7.6);
             camera.lookAt(0, 0, 0);
 
-            function createDiamondEnvMap() {
+            // Студийная HDRI-среда с серебристо-белыми, ледяными голубыми и тёмно-синими контрастными отражениями (как на IMG_9303_2.JPG)
+            function createReferenceDiamondHDR() {
                 const pmrem = new THREE.PMREMGenerator(renderer);
                 const envScene = new THREE.Scene();
-                envScene.background = new THREE.Color(0x020612);
+                envScene.background = new THREE.Color(0x0B1324);
 
                 const addPanel = (color, pos, size, rot) => {
                     const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
@@ -1439,42 +1467,49 @@
                     envScene.add(m);
                 };
 
-                addPanel(0xFFFFFF, [0, 8, 2], [11, 2.8], [Math.PI / 2.2, 0, 0]);
-                addPanel(0xE0F2FE, [6.5, 3, 4], [2.0, 9], [0, -Math.PI / 3.1, 0.2]);
-                addPanel(0x93C5FD, [-6.5, 2.5, 3.5], [2.2, 9], [0, Math.PI / 3.1, -0.2]);
-                addPanel(0x38BDF8, [4, -4.5, 3], [5, 2.5], [-Math.PI / 2.8, -0.35, 0]);
-                addPanel(0x60A5FA, [-4, -3.5, -3.5], [4.5, 3], [0.35, Math.PI / 1.3, 0]);
-                addPanel(0xFFFFFF, [0, 0.5, -7.5], [7, 1.4], [0, Math.PI, 0]);
+                // Верхний яркий белый софтбокс для зеркальной площадки (Table) и граней короны
+                addPanel(0xFFFFFF, [0, 8.5, 1.5], [14, 5.5], [Math.PI / 2.15, 0, 0]);
+                // Боковые контрастные отражения (серебро, синий сапфир, тёплый янтарный отблеск в глубине граней как на фото)
+                addPanel(0xFFFFFF, [7.2, 3.2, 4.2], [2.8, 10], [0, -Math.PI / 3.1, 0.2]);
+                addPanel(0xDCEEFF, [-7.2, 2.8, 3.8], [3.0, 10], [0, Math.PI / 3.1, -0.2]);
+                addPanel(0x2563EB, [4.8, -3.5, 3.8], [5.5, 3.5], [-Math.PI / 2.8, -0.35, 0]);
+                addPanel(0x1D4ED8, [-4.8, -3.0, -3.5], [5.5, 4.0], [0.35, Math.PI / 1.3, 0]);
+                addPanel(0xFBBF24, [2.6, 5.5, -4.5], [2.2, 2.2], [0.5, Math.PI / 1.2, 0]);
+                addPanel(0xFFFFFF, [0, -0.5, -8.0], [9, 2.0], [0, Math.PI, 0]);
+                addPanel(0x93C5FD, [0, -8.0, 0], [12, 12], [-Math.PI / 2, 0, 0]);
 
-                const rt = pmrem.fromScene(envScene, 0.015);
+                const rt = pmrem.fromScene(envScene, 0.012);
                 pmrem.dispose();
                 return rt.texture;
             }
-            scene.environment = createDiamondEnvMap();
+            scene.environment = createReferenceDiamondHDR();
 
-            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 3.6);
-            keyLight.position.set(4, 6, 5);
+            const keyLight = new THREE.DirectionalLight(0xFFFFFF, 4.0);
+            keyLight.position.set(4, 6.5, 5.5);
             scene.add(keyLight);
 
-            const rimLight = new THREE.DirectionalLight(0x93C5FD, 2.8);
-            rimLight.position.set(-5, 3, -4);
+            const rimLight = new THREE.DirectionalLight(0xBFDBFE, 3.2);
+            rimLight.position.set(-5.5, 3.5, -4);
             scene.add(rimLight);
 
-            const glintLight = new THREE.PointLight(0xFFFFFF, 2.4, 16);
-            glintLight.position.set(-2.2, 2.8, 4.5);
+            const glintLight = new THREE.PointLight(0xFFFFFF, 2.8, 18);
+            glintLight.position.set(-2.2, 3.2, 4.8);
             scene.add(glintLight);
 
-            // Единая геометрия 57-гранного Round Brilliant Cut + морфинг в реалистичный необработанный камень
+            // Построение классического 57-гранного Round Brilliant Cut (широкая корона + чёткие треугольные и ромбовидные грани как на IMG_9303_2.JPG)
+            // + морфинг в неровный скруглённый прямоугольный необработанный камень-алмаз
             function buildMorphableDiamondGeometry() {
                 const segments = 16;
-                const tableR = 0.54;
-                const starR = 0.76;
-                const crownR = 1.0;
-                const girdleTop = 0.045;
-                const girdleBot = -0.045;
-                const crownH = 0.34;
-                const lowerGirdleH = -0.52;
-                const pavilionH = -1.14;
+                const tableR = 0.56;
+                const starR = 0.78;
+                const crownR = 1.04;
+
+                const crownH = 0.36;
+                const starH = 0.23;
+                const girdleTop = 0.036;
+                const girdleBot = -0.036;
+                const lowerGirdleH = -0.54;
+                const pavilionH = -1.16;
 
                 const cutVerts = [];
                 const addTri = (a, b, c) => {
@@ -1491,25 +1526,19 @@
                     const aQ1 = a0 + (a1 - a0) * 0.25;
                     const aQ3 = a0 + (a1 - a0) * 0.75;
 
+                    // 1. Восьмиугольная/16-угольная площадка (Table)
                     const t0 = new THREE.Vector3(Math.cos(a0) * tableR, crownH, Math.sin(a0) * tableR);
                     const t1 = new THREE.Vector3(Math.cos(a1) * tableR, crownH, Math.sin(a1) * tableR);
-                    const stMid = new THREE.Vector3(Math.cos(aMid) * starR, crownH * 0.62, Math.sin(aMid) * starR);
+                    addTri(tableCenter, t1, t0);
 
+                    // 2. Звёздчатые и основные грани короны (Star & Bezel facets — крупные треугольники как на фото 1)
+                    const stMid = new THREE.Vector3(Math.cos(aMid) * starR, starH, Math.sin(aMid) * starR);
                     const gTop0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleTop, Math.sin(a0) * crownR);
-                    const gTopQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.008), girdleTop, Math.sin(aQ1) * (crownR * 1.008));
+                    const gTopQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.006), girdleTop, Math.sin(aQ1) * (crownR * 1.006));
                     const gTopMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleTop, Math.sin(aMid) * (crownR * 1.012));
-                    const gTopQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.008), girdleTop, Math.sin(aQ3) * (crownR * 1.008));
+                    const gTopQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.006), girdleTop, Math.sin(aQ3) * (crownR * 1.006));
                     const gTop1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleTop, Math.sin(a1) * crownR);
 
-                    const gBot0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleBot, Math.sin(a0) * crownR);
-                    const gBotQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.008), girdleBot, Math.sin(aQ1) * (crownR * 1.008));
-                    const gBotMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleBot, Math.sin(aMid) * (crownR * 1.012));
-                    const gBotQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.008), girdleBot, Math.sin(aQ3) * (crownR * 1.008));
-                    const gBot1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleBot, Math.sin(a1) * crownR);
-
-                    const pMid = new THREE.Vector3(Math.cos(aMid) * 0.56, lowerGirdleH, Math.sin(aMid) * 0.56);
-
-                    addTri(tableCenter, t1, t0);
                     addTri(t0, t1, stMid);
                     addTri(t0, stMid, gTopQ1);
                     addTri(t0, gTopQ1, gTop0);
@@ -1518,11 +1547,20 @@
                     addTri(t1, gTopQ3, stMid);
                     addTri(t1, gTop1, gTopQ3);
 
+                    // 3. Рундист (Girdle)
+                    const gBot0 = new THREE.Vector3(Math.cos(a0) * crownR, girdleBot, Math.sin(a0) * crownR);
+                    const gBotQ1 = new THREE.Vector3(Math.cos(aQ1) * (crownR * 1.006), girdleBot, Math.sin(aQ1) * (crownR * 1.006));
+                    const gBotMid = new THREE.Vector3(Math.cos(aMid) * (crownR * 1.012), girdleBot, Math.sin(aMid) * (crownR * 1.012));
+                    const gBotQ3 = new THREE.Vector3(Math.cos(aQ3) * (crownR * 1.006), girdleBot, Math.sin(aQ3) * (crownR * 1.006));
+                    const gBot1 = new THREE.Vector3(Math.cos(a1) * crownR, girdleBot, Math.sin(a1) * crownR);
+
                     addTri(gTop0, gTopQ1, gBotQ1); addTri(gTop0, gBotQ1, gBot0);
                     addTri(gTopQ1, gTopMid, gBotMid); addTri(gTopQ1, gBotMid, gBotQ1);
                     addTri(gTopMid, gTopQ3, gBotQ3); addTri(gTopMid, gBotQ3, gBotMid);
                     addTri(gTopQ3, gTop1, gBot1); addTri(gTopQ3, gBot1, gBotQ3);
 
+                    // 4. Павильон (Pavilion main & lower girdle facets — чёткие длинные грани к шипу)
+                    const pMid = new THREE.Vector3(Math.cos(aMid) * 0.54, lowerGirdleH, Math.sin(aMid) * 0.54);
                     addTri(gBot0, gBotQ1, pMid);
                     addTri(gBotQ1, gBotMid, pMid);
                     addTri(gBotMid, gBotQ3, pMid);
@@ -1535,24 +1573,44 @@
                 const posArr = new Float32Array(cutVerts.length * 3);
                 const roughArr = new Float32Array(cutVerts.length * 3);
 
+                // Проецируем вершины на скруглённый неровный прямоугольный брусок/кристалл (суперэллипсоид + природные сколы)
                 cutVerts.forEach((v, idx) => {
                     posArr[idx * 3] = v.x;
                     posArr[idx * 3 + 1] = v.y;
                     posArr[idx * 3 + 2] = v.z;
 
-                    // Реалистичная форма природного необработанного кристалла со сколами и неровными гранями
-                    const angle = Math.atan2(v.z, v.x);
-                    const lump1 = Math.sin(angle * 3.0 + v.y * 2.5) * 0.28;
-                    const lump2 = Math.cos(angle * 5.0 - v.y * 3.8) * 0.19;
-                    const ridge = Math.sin(v.x * 4.4 + v.z * 4.1) * 0.16;
+                    // Нормализуем вектор от визуального центра алмаза (0, -0.25, 0)
+                    const cx = v.x;
+                    const cy = v.y + 0.28;
+                    const cz = v.z;
+                    const len = Math.hypot(cx, cy, cz) || 1;
+                    const dx = cx / len;
+                    const dy = cy / len;
+                    const dz = cz / len;
 
-                    const topBulge = v.y > 0.2 ? (0.34 + 0.18 * Math.cos(angle * 2.0)) : 0;
-                    const bottomBlunt = v.y < -0.7 ? (0.46 + 0.15 * Math.sin(angle * 3.0)) : 0;
+                    // Суперэллипсоид (p = 4.2) создаёт мягкий скруглённый прямоугольный параллелепипед
+                    const p = 4.2;
+                    const rxHalf = 1.08; // ширина прямоугольного камня
+                    const ryHalf = 0.78; // высота прямоугольного камня
+                    const rzHalf = 0.86; // глубина прямоугольного камня
 
-                    const radialScale = 1.08 + lump1 + lump2;
-                    roughArr[idx * 3] = v.x * radialScale + ridge;
-                    roughArr[idx * 3 + 1] = (v.y + 0.26) * 1.12 + topBulge + bottomBlunt + lump2 * 0.6;
-                    roughArr[idx * 3 + 2] = v.z * radialScale - ridge * 0.8;
+                    const nx = Math.abs(dx / rxHalf);
+                    const ny = Math.abs(dy / ryHalf);
+                    const nz = Math.abs(dz / rzHalf);
+                    const normSuper = Math.pow(Math.pow(nx, p) + Math.pow(ny, p) + Math.pow(nz, p), 1 / p) || 1;
+
+                    let bx = dx / normSuper;
+                    let by = dy / normSuper;
+                    let bz = dz / normSuper;
+
+                    // Добавляем лёгкую природную неровность граней (не чёткий геометрический прямоугольник, а живой необработанный камень)
+                    const organic1 = 1.0 + 0.09 * Math.sin(dx * 5.2 + dy * 4.1) * Math.cos(dz * 4.8);
+                    const organic2 = 0.055 * Math.cos(dy * 6.5 - dx * 3.7);
+                    const chipEdge = 0.045 * Math.sin(dz * 7.0 + dy * 5.0);
+
+                    roughArr[idx * 3] = bx * organic1 + organic2;
+                    roughArr[idx * 3 + 1] = by * organic1 + chipEdge - 0.12;
+                    roughArr[idx * 3 + 2] = bz * organic1 - organic2 * 0.8;
                 });
 
                 geom.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
@@ -1562,54 +1620,54 @@
             }
 
             const diamondGroup = new THREE.Group();
-            // В 2 раза меньше предыдущего (0.56 -> 0.29) и строго по центру экрана (0, 0, 0)
-            diamondGroup.scale.set(0.29, 0.29, 0.29);
+            diamondGroup.scale.set(0.464, 0.464, 0.464);
             diamondGroup.position.set(0, 0, 0);
             scene.add(diamondGroup);
 
             const diamondGeom = buildMorphableDiamondGeometry();
 
+            // Кристально чистый материал бриллианта с глубоким внутренним блеском и серебристо-голубыми гранями (как на IMG_9303_2.JPG)
             const innerCoreMat = new THREE.MeshPhysicalMaterial({
-                color: 0xBAE6FD,
-                metalness: 0.06,
+                color: 0xD4E6FA,
+                metalness: 0.12,
                 roughness: 0.015,
-                transmission: 0.95,
-                thickness: 2.6,
+                transmission: 0.94,
+                thickness: 2.8,
                 ior: 2.417,
                 reflectivity: 1.0,
-                iridescence: 0.95,
-                iridescenceIOR: 2.15,
-                iridescenceThicknessRange: [160, 560],
+                iridescence: 0.85,
+                iridescenceIOR: 2.1,
+                iridescenceThicknessRange: [150, 520],
                 flatShading: true,
                 side: THREE.BackSide,
                 transparent: true,
-                opacity: 0.84
+                opacity: 0.88
             });
 
             const outerShellMat = new THREE.MeshPhysicalMaterial({
-                color: 0xFFFFFF,
-                metalness: 0.12,
-                roughness: 0.015,
-                transmission: 0.9,
-                thickness: 1.8,
+                color: 0xF8FBFF,
+                metalness: 0.18,
+                roughness: 0.012,
+                transmission: 0.88,
+                thickness: 1.9,
                 ior: 2.417,
                 reflectivity: 1.0,
-                iridescence: 0.75,
+                iridescence: 0.65,
                 iridescenceIOR: 1.85,
-                iridescenceThicknessRange: [140, 460],
+                iridescenceThicknessRange: [140, 440],
                 clearcoat: 1.0,
                 clearcoatRoughness: 0.01,
                 flatShading: true,
                 side: THREE.FrontSide,
                 transparent: true,
-                opacity: 0.95
+                opacity: 0.96
             });
 
-            const edgesGeo = new THREE.EdgesGeometry(diamondGeom, 12);
+            const edgesGeo = new THREE.EdgesGeometry(diamondGeom, 8);
             const edgesMat = new THREE.LineBasicMaterial({
-                color: 0xE0F2FE,
+                color: 0xE2F1FF,
                 transparent: true,
-                opacity: 0.36
+                opacity: 0.34
             });
             const facetEdges = new THREE.LineSegments(edgesGeo, edgesMat);
 
@@ -1622,7 +1680,7 @@
             diamondGroup.add(facetEdges);
 
             /* ======================================================================
-               РЕАЛИСТИЧНЫЕ 3D ИНСТРУМЕНТЫ ОГРАНКИ (ПОД МАСШТАБ ЦЕНТРАЛЬНОГО АЛМАЗА)
+               РЕАЛИСТИЧНЫЕ 3D ИНСТРУМЕНТЫ (ЛЕВИТАЦИЯ ПО СТОРОНАМ, МОЛОТОК БЬЁТ С РАЗНЫХ СТОРОН)
                ====================================================================== */
             function createFileTexture() {
                 const c = document.createElement('canvas');
@@ -1666,8 +1724,8 @@
             const brassFerruleMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, metalness: 0.9, roughness: 0.2 });
 
             const toolsGroup = new THREE.Group();
-            toolsGroup.scale.set(0.36, 0.36, 0.36);
-            toolsGroup.position.set(0, 0, 0);
+            toolsGroup.scale.set(0.5, 0.5, 0.5);
+            toolsGroup.position.set(0, -0.22, 0);
             scene.add(toolsGroup);
 
             const fileTool = new THREE.Group();
@@ -1714,9 +1772,9 @@
             hammerTool.visible = false;
             toolsGroup.add(hammerTool);
 
-            const shardCount = 28;
-            const shardGeo = new THREE.OctahedronGeometry(0.016, 0);
-            const shardMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.9 });
+            const shardCount = 34;
+            const shardGeo = new THREE.OctahedronGeometry(0.022, 0);
+            const shardMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.92 });
             const shards = [];
             for (let i = 0; i < shardCount; i++) {
                 const m = new THREE.Mesh(shardGeo, shardMat.clone());
@@ -1728,15 +1786,15 @@
 
             function spawnShardBurst(origin) {
                 let spawned = 0;
-                for (let i = 0; i < shards.length && spawned < 4; i++) {
+                for (let i = 0; i < shards.length && spawned < 5; i++) {
                     const s = shards[i];
                     if (s.userData.life <= 0) {
                         s.visible = true;
                         s.position.copy(origin);
                         s.userData.vel.set(
-                            (Math.random() - 0.5) * 1.4,
-                            (Math.random() * 0.9) + 0.2,
-                            (Math.random() - 0.5) * 1.4
+                            (Math.random() - 0.5) * 1.9,
+                            (Math.random() * 1.2) + 0.25,
+                            (Math.random() - 0.5) * 1.9
                         );
                         s.userData.life = 1.0;
                         spawned++;
@@ -1764,11 +1822,11 @@
                 diamondGeom.computeVertexNormals();
 
                 facetEdges.visible = f < 0.15;
-                edgesMat.opacity = 0.36 * (1 - f * 6);
-                outerShellMat.roughness = 0.015 + f * 0.38;
-                innerCoreMat.roughness = 0.015 + f * 0.34;
-                outerShellMat.transmission = 0.9 - f * 0.28;
-                outerShellMat.color.setHex(f > 0.5 ? 0xD8E8F8 : 0xFFFFFF);
+                edgesMat.opacity = 0.34 * (1 - f * 6);
+                outerShellMat.roughness = 0.012 + f * 0.32;
+                innerCoreMat.roughness = 0.015 + f * 0.28;
+                outerShellMat.transmission = 0.88 - f * 0.22;
+                outerShellMat.color.setHex(f > 0.5 ? 0xD8E8F8 : 0xF8FBFF);
             }
 
             function startCrafting() {
@@ -1809,11 +1867,10 @@
                 const dt = Math.min(clock.getDelta(), 0.05);
                 const t = clock.getElapsedTime();
 
-                glintLight.position.x = Math.sin(t * 1.1) * 2.8;
-                glintLight.position.y = 2.4 + Math.cos(t * 0.9) * 0.6;
+                glintLight.position.x = Math.sin(t * 1.1) * 3.0;
+                glintLight.position.y = 2.8 + Math.cos(t * 0.9) * 0.6;
 
                 if (state === 'idle') {
-                    // Без боковых наклонов — строго ровное вертикальное вращение вокруг оси Y
                     diamondGroup.rotation.y += dt * 0.45;
                     diamondGroup.rotation.x = 0;
                     diamondGroup.rotation.z = 0;
@@ -1826,79 +1883,84 @@
                         applyMorphGeometry(morphFactor);
                     }
 
-                    diamondGroup.position.set(0, 0, 0);
-                    diamondGroup.rotation.y += dt * 0.95;
+                    diamondGroup.position.y += (-0.22 - diamondGroup.position.y) * (dt * 4);
+                    diamondGroup.rotation.y += dt * 1.05;
                     diamondGroup.rotation.x = 0;
                     diamondGroup.rotation.z = 0;
 
-                    const cycle = craftTimer % 6.0;
+                    const cycle = craftTimer % 7.6;
 
-                    const fileIdlePos = new THREE.Vector3(2.3, 1.25, 0.2);
-                    const fileIdleRot = new THREE.Euler(0.1, 0, 0.45);
+                    const levitate1 = Math.sin(craftTimer * 2.4) * 0.1;
+                    const levitate2 = Math.cos(craftTimer * 2.1) * 0.1;
+                    const levitate3 = Math.sin(craftTimer * 2.7 + 1.2) * 0.1;
+                    const levitate4 = Math.cos(craftTimer * 2.3 + 2.1) * 0.1;
 
-                    const cutterIdlePos = new THREE.Vector3(-2.3, 1.3, 0.2);
-                    const cutterIdleRot = new THREE.Euler(0.1, 0, -0.5);
+                    const fileIdlePos = new THREE.Vector3(1.85, 1.05 + levitate1, 0.25);
+                    const fileIdleRot = new THREE.Euler(0.12, 0.15, 0.52 + Math.sin(craftTimer * 1.8) * 0.06);
 
-                    const chiselIdlePos = new THREE.Vector3(-2.2, -1.0, 0.2);
-                    const chiselIdleRot = new THREE.Euler(0, 0, -0.85);
+                    const cutterIdlePos = new THREE.Vector3(-1.85, 1.1 + levitate2, 0.25);
+                    const cutterIdleRot = new THREE.Euler(0.12, -0.15, -0.55 + Math.cos(craftTimer * 1.9) * 0.06);
 
-                    const hammerIdlePos = new THREE.Vector3(-2.7, -0.85, 0.2);
-                    const hammerIdleRot = new THREE.Euler(0, 0, -0.4);
+                    const chiselIdlePos = new THREE.Vector3(-1.75, -0.95 + levitate3, 0.25);
+                    const chiselIdleRot = new THREE.Euler(-0.1, 0.1, -0.95 + Math.sin(craftTimer * 2.0) * 0.05);
+
+                    const hammerIdlePos = new THREE.Vector3(1.8, -0.95 + levitate4, 0.25);
+                    const hammerIdleRot = new THREE.Euler(-0.1, -0.1, 0.45 + Math.cos(craftTimer * 2.2) * 0.06);
 
                     if (cycle < 2.2) {
-                        const activeWeight = Math.sin((cycle / 2.2) * Math.PI);
-                        const rub = Math.sin(craftTimer * 15) * 0.16 * activeWeight;
+                        const w = Math.sin((cycle / 2.2) * Math.PI);
+                        const blend = Math.min(1, w * 2.0);
+                        const rub = Math.sin(craftTimer * 18) * 0.18 * w;
 
-                        const workPos = new THREE.Vector3(0.95 + rub * 0.14, 0.05 + rub, 0.3);
-                        const workRot = new THREE.Euler(0.15, 0.1, 0.62);
+                        const workPos = new THREE.Vector3(1.08 + rub * 0.15, 0.12 + rub, 0.32);
+                        const workRot = new THREE.Euler(0.18, 0.1, 0.65);
 
-                        const targetPos = fileIdlePos.clone().lerp(workPos, Math.min(1, activeWeight * 1.8));
-                        const targetRot = new THREE.Euler(
-                            fileIdleRot.x + (workRot.x - fileIdleRot.x) * Math.min(1, activeWeight * 1.8),
-                            fileIdleRot.y + (workRot.y - fileIdleRot.y) * Math.min(1, activeWeight * 1.8),
-                            fileIdleRot.z + (workRot.z - fileIdleRot.z) * Math.min(1, activeWeight * 1.8)
-                        );
-                        lerpTool(fileTool, targetPos, targetRot, dt * 7);
+                        lerpTool(fileTool, fileIdlePos.clone().lerp(workPos, blend), new THREE.Euler(
+                            fileIdleRot.x + (workRot.x - fileIdleRot.x) * blend,
+                            fileIdleRot.y + (workRot.y - fileIdleRot.y) * blend,
+                            fileIdleRot.z + (workRot.z - fileIdleRot.z) * blend
+                        ), dt * 7);
+
                         lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
                         lerpTool(chiselTool, chiselIdlePos, chiselIdleRot, dt * 5);
                         lerpTool(hammerTool, hammerIdlePos, hammerIdleRot, dt * 5);
 
-                        if (activeWeight > 0.6 && Math.random() < 0.22) {
-                            spawnShardBurst(new THREE.Vector3(0.24, 0.02, 0.14));
+                        if (w > 0.55 && Math.random() < 0.28) {
+                            spawnShardBurst(new THREE.Vector3(0.36, -0.18, 0.16));
                         }
-                    } else if (cycle < 4.0) {
-                        const sub = (cycle - 2.2) / 1.8;
-                        const activeWeight = Math.sin(sub * Math.PI);
-                        const sweep = Math.sin(sub * Math.PI * 2) * 0.2 * activeWeight;
+                    } else if (cycle < 4.2) {
+                        const sub = (cycle - 2.2) / 2.0;
+                        const w = Math.sin(sub * Math.PI);
+                        const blend = Math.min(1, w * 2.0);
+                        const sweep = Math.sin(sub * Math.PI * 2.5) * 0.24 * w;
 
-                        const workPos = new THREE.Vector3(-0.88 + sweep * 0.25, 0.22 - sweep * 0.18, 0.35);
-                        const workRot = new THREE.Euler(0.18, -0.12, -0.82);
+                        const workPos = new THREE.Vector3(-1.02 + sweep * 0.25, 0.34 - sweep * 0.2, 0.38);
+                        const workRot = new THREE.Euler(0.2, -0.15, -0.84);
 
-                        const targetPos = cutterIdlePos.clone().lerp(workPos, Math.min(1, activeWeight * 1.8));
-                        const targetRot = new THREE.Euler(
-                            cutterIdleRot.x + (workRot.x - cutterIdleRot.x) * Math.min(1, activeWeight * 1.8),
-                            cutterIdleRot.y + (workRot.y - cutterIdleRot.y) * Math.min(1, activeWeight * 1.8),
-                            cutterIdleRot.z + (workRot.z - cutterIdleRot.z) * Math.min(1, activeWeight * 1.8)
-                        );
-                        lerpTool(cutterTool, targetPos, targetRot, dt * 7);
+                        lerpTool(cutterTool, cutterIdlePos.clone().lerp(workPos, blend), new THREE.Euler(
+                            cutterIdleRot.x + (workRot.x - cutterIdleRot.x) * blend,
+                            cutterIdleRot.y + (workRot.y - cutterIdleRot.y) * blend,
+                            cutterIdleRot.z + (workRot.z - cutterIdleRot.z) * blend
+                        ), dt * 7);
+
                         lerpTool(fileTool, fileIdlePos, fileIdleRot, dt * 5);
                         lerpTool(chiselTool, chiselIdlePos, chiselIdleRot, dt * 5);
                         lerpTool(hammerTool, hammerIdlePos, hammerIdleRot, dt * 5);
 
-                        if (activeWeight > 0.6 && Math.random() < 0.25) {
-                            spawnShardBurst(new THREE.Vector3(-0.22, 0.06, 0.16));
+                        if (w > 0.55 && Math.random() < 0.3) {
+                            spawnShardBurst(new THREE.Vector3(-0.34, -0.1, 0.18));
                         }
-                    } else {
-                        const sub = (cycle - 4.0) / 2.0;
-                        const activeWeight = Math.sin(sub * Math.PI);
-                        const blend = Math.min(1, activeWeight * 1.8);
+                    } else if (cycle < 5.9) {
+                        const sub = (cycle - 4.2) / 1.7;
+                        const w = Math.sin(sub * Math.PI);
+                        const blend = Math.min(1, w * 2.2);
 
-                        const chiselWorkPos = new THREE.Vector3(-0.88, -0.15, 0.32);
-                        const chiselWorkRot = new THREE.Euler(0.1, 0, -1.02);
+                        const chiselWorkPos = new THREE.Vector3(-1.02, -0.06, 0.34);
+                        const chiselWorkRot = new THREE.Euler(0.12, 0, -1.04);
 
-                        const strike = Math.sin(craftTimer * 12) * activeWeight;
-                        const hammerWorkPos = new THREE.Vector3(-1.35 + Math.max(0, strike) * 0.14, 0.02, 0.32);
-                        const hammerWorkRot = new THREE.Euler(0.1, 0, -0.45 - Math.max(0, strike) * 0.38);
+                        const strike = Math.sin(craftTimer * 14) * w;
+                        const hammerWorkPos = new THREE.Vector3(-1.52 + Math.max(0, strike) * 0.16, 0.12, 0.34);
+                        const hammerWorkRot = new THREE.Euler(0.12, 0, -0.45 - Math.max(0, strike) * 0.42);
 
                         lerpTool(chiselTool, chiselIdlePos.clone().lerp(chiselWorkPos, blend), new THREE.Euler(
                             chiselIdleRot.x + (chiselWorkRot.x - chiselIdleRot.x) * blend,
@@ -1915,22 +1977,44 @@
                         lerpTool(fileTool, fileIdlePos, fileIdleRot, dt * 5);
                         lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
 
-                        if (activeWeight > 0.65 && strike > 0.7 && Math.random() < 0.45) {
-                            spawnShardBurst(new THREE.Vector3(-0.22, -0.05, 0.16));
+                        if (w > 0.6 && strike > 0.68 && Math.random() < 0.55) {
+                            spawnShardBurst(new THREE.Vector3(-0.34, -0.24, 0.18));
+                        }
+                    } else {
+                        const sub = (cycle - 5.9) / 1.7;
+                        const w = Math.sin(sub * Math.PI);
+                        const blend = Math.min(1, w * 2.2);
+
+                        const strike = Math.sin(craftTimer * 14) * w;
+                        const hammerRightPos = new THREE.Vector3(1.22 - Math.max(0, strike) * 0.18, 0.08, 0.34);
+                        const hammerRightRot = new THREE.Euler(0.12, 0, 0.48 + Math.max(0, strike) * 0.45);
+
+                        lerpTool(hammerTool, hammerIdlePos.clone().lerp(hammerRightPos, blend), new THREE.Euler(
+                            hammerIdleRot.x + (hammerRightRot.x - hammerIdleRot.x) * blend,
+                            0,
+                            hammerIdleRot.z + (hammerRightRot.z - hammerIdleRot.z) * blend
+                        ), dt * 8);
+
+                        lerpTool(fileTool, fileIdlePos, fileIdleRot, dt * 5);
+                        lerpTool(cutterTool, cutterIdlePos, cutterIdleRot, dt * 5);
+                        lerpTool(chiselTool, chiselIdlePos, chiselIdleRot, dt * 5);
+
+                        if (w > 0.6 && strike > 0.68 && Math.random() < 0.55) {
+                            spawnShardBurst(new THREE.Vector3(0.34, -0.22, 0.18));
                         }
                     }
                 } else if (state === 'finishing') {
                     lerpTool(fileTool, new THREE.Vector3(3.5, 2.0, 0), new THREE.Euler(0, 0, 0.3), dt * 7);
                     lerpTool(cutterTool, new THREE.Vector3(-3.5, 2.0, 0), new THREE.Euler(0, 0, -0.3), dt * 7);
                     lerpTool(chiselTool, new THREE.Vector3(-3.5, -2.0, 0), new THREE.Euler(0, 0, -0.8), dt * 7);
-                    lerpTool(hammerTool, new THREE.Vector3(-3.8, -1.8, 0), new THREE.Euler(0, 0, -0.3), dt * 7);
+                    lerpTool(hammerTool, new THREE.Vector3(3.8, -1.8, 0), new THREE.Euler(0, 0, 0.3), dt * 7);
 
                     morphFactor = Math.max(0, morphFactor - dt * 1.9);
                     applyMorphGeometry(morphFactor);
                     diamondGroup.rotation.y += dt * 1.8;
                     diamondGroup.rotation.x = 0;
                     diamondGroup.rotation.z = 0;
-                    diamondGroup.position.set(0, 0, 0);
+                    diamondGroup.position.y += (0 - diamondGroup.position.y) * (dt * 5);
 
                     if (morphFactor <= 0.005) {
                         const cb = onFinishCallback;
@@ -1942,10 +2026,10 @@
                 shards.forEach(s => {
                     if (s.userData.life > 0) {
                         s.position.addScaledVector(s.userData.vel, dt);
-                        s.userData.vel.y -= 2.6 * dt;
+                        s.userData.vel.y -= 2.8 * dt;
                         s.rotation.x += dt * 7;
                         s.rotation.y += dt * 7;
-                        s.userData.life -= dt * 1.7;
+                        s.userData.life -= dt * 1.6;
                         const sc = Math.max(0, s.userData.life);
                         s.scale.set(sc, sc, sc);
                         if (s.userData.life <= 0) s.visible = false;
@@ -1957,9 +2041,12 @@
             animate();
 
             window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
+                if (document.activeElement !== promptInputEl) {
+                    lockAppDimensions();
+                }
+                camera.aspect = window.innerWidth / lockedAppHeight;
                 camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setSize(window.innerWidth, lockedAppHeight);
             });
 
             return { startCrafting, finishCrafting, resetToIdle };
@@ -1976,25 +2063,19 @@
             const costLabel = document.getElementById('send-cost-label');
 
             if (currentMode === 'photo') {
-                triggerIconAnim(iconVid, 'anim-video-active', 480);
-                setTimeout(() => {
-                    currentMode = 'video';
-                    label.innerText = 'Генерация фото';
-                    hero.innerText = 'Какое видео создадим?';
-                    iconVid.style.display = 'none';
-                    iconPho.style.display = 'flex';
-                    costLabel.innerText = '5';
-                }, 220);
+                currentMode = 'video';
+                label.innerText = 'Генерация фото';
+                hero.innerText = 'Какое видео создадим?';
+                iconVid.style.display = 'none';
+                iconPho.style.display = 'flex';
+                costLabel.innerText = '5';
             } else {
-                triggerIconAnim(iconPho, 'anim-photo-active', 420);
-                setTimeout(() => {
-                    currentMode = 'photo';
-                    label.innerText = 'Генерация видео';
-                    hero.innerText = 'Какое фото создадим?';
-                    iconPho.style.display = 'none';
-                    iconVid.style.display = 'flex';
-                    costLabel.innerText = '1';
-                }, 240);
+                currentMode = 'photo';
+                label.innerText = 'Генерация видео';
+                hero.innerText = 'Какое фото создадим?';
+                iconPho.style.display = 'none';
+                iconVid.style.display = 'flex';
+                costLabel.innerText = '1';
             }
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
         }
@@ -2016,7 +2097,7 @@
                 card.className = 'liquid-glass template-card';
                 card.innerHTML = `
                     <div class="template-preview" style="background: ${tpl.grad};">
-                        <img src="token.png" alt="" style="width: 34px; height: 34px; object-fit: contain;">
+                        <img src="token.png" alt="" style="width: 36px; height: 36px; object-fit: contain;">
                     </div>
                     <div>
                         <div style="font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 3px;">${tpl.title}</div>
@@ -2034,8 +2115,10 @@
         renderTemplates();
 
         function switchHomeTab(tab) {
+            if (currentHomeTab === tab) return;
             currentHomeTab = tab;
-            const indicator = document.getElementById('segmented-indicator');
+
+            const segWrap = document.getElementById('segmented-wrapper');
             const tabIdea = document.getElementById('tab-idea');
             const tabTemplates = document.getElementById('tab-templates');
             const diamondStage = document.getElementById('diamond-stage');
@@ -2044,20 +2127,26 @@
             const bottomDock = document.getElementById('bottom-dock');
 
             if (tab === 'idea') {
-                indicator.style.transform = 'translateX(0%)';
+                segWrap.classList.remove('is-templates');
                 tabIdea.classList.add('active');
                 tabTemplates.classList.remove('active');
-                diamondStage.style.opacity = '1';
-                centerHero.style.display = 'block';
-                bottomDock.style.display = 'flex';
+
                 templatesView.classList.remove('active');
+                diamondStage.style.opacity = '1';
+                centerHero.style.opacity = '1';
+                centerHero.style.transform = 'translateX(-50%) scale(1)';
+                bottomDock.style.opacity = '1';
+                bottomDock.style.pointerEvents = 'auto';
             } else {
-                indicator.style.transform = 'translateX(100%)';
+                segWrap.classList.add('is-templates');
                 tabTemplates.classList.add('active');
                 tabIdea.classList.remove('active');
+
                 diamondStage.style.opacity = '0';
-                centerHero.style.display = 'none';
-                bottomDock.style.display = 'none';
+                centerHero.style.opacity = '0';
+                centerHero.style.transform = 'translateX(-50%) scale(0.96)';
+                bottomDock.style.opacity = '0';
+                bottomDock.style.pointerEvents = 'none';
                 templatesView.classList.add('active');
             }
             syncHomeAmbientEffects();
@@ -2066,7 +2155,6 @@
 
         function toggleFormatMenu(e) {
             e.stopPropagation();
-            triggerIconAnim(document.getElementById('icon-format-trigger'), 'anim-flip-active', 480);
             const wrapper = document.getElementById('format-wrapper');
             wrapper.classList.toggle('open');
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
@@ -2125,15 +2213,12 @@
            6. ПРЯМОЙ ВЫБОР ИЗ ГАЛЕРЕИ (МАКСИМУМ 3 ФОТО)
            ========================================================================== */
         function triggerGallerySelect() {
-            triggerIconAnim(document.getElementById('icon-plus-btn'), 'anim-flip-active', 480);
             if (base64Images.length >= 3) {
                 showToast('Максимум 3 фото');
                 return;
             }
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
-            setTimeout(() => {
-                document.getElementById('file-input').click();
-            }, 140);
+            document.getElementById('file-input').click();
         }
 
         function handleFilesSelected(event) {
@@ -2185,138 +2270,110 @@
         }
 
         /* ==========================================================================
-           7. НАДЁЖНЫЙ ГОЛОСОВОЙ ВВОД (ИСПРАВЛЕНА РАБОТА ЧЕРЕЗ РАЗ В WEBVIEW)
+           7. ГОЛОСОВОЙ ВВОД
            ========================================================================== */
         let voiceAnimId = null;
-        let audioCtx = null;
-        let analyser = null;
-        let mediaStream = null;
-        let recognition = null;
         let isVoiceActive = false;
-        let voiceSessionToken = 0;
+        let voiceSessionId = 0;
         let voiceBaseText = '';
         let voiceCommittedText = '';
-        let voiceWatchdogTimer = null;
-        let lastSpeechActivityAt = 0;
+        let voiceLatestInterim = '';
+        let voiceRestartTimer = null;
 
-        function teardownSpeechRecognition() {
-            if (voiceWatchdogTimer) {
-                clearInterval(voiceWatchdogTimer);
-                voiceWatchdogTimer = null;
-            }
-            if (recognition) {
-                try {
-                    recognition.onstart = null;
-                    recognition.onresult = null;
-                    recognition.onerror = null;
-                    recognition.onend = null;
-                    recognition.abort();
-                } catch (e) {}
-                recognition = null;
-            }
-        }
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+        let sharedRecognition = null;
+        let isRecRunning = false;
 
-        function spawnSpeechRecognition(sessionToken) {
-            if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) return;
+        function ensureSharedRecognition() {
+            if (!SpeechRecognitionAPI) return null;
+            if (sharedRecognition) return sharedRecognition;
 
-            teardownSpeechRecognition();
-
-            const rec = new SpeechRec();
+            const rec = new SpeechRecognitionAPI();
             rec.lang = 'ru-RU';
             rec.interimResults = true;
-            rec.continuous = false; // В мобильном Safari/Telegram WebView continuous=false с циклом перезапуска работает в разы стабильнее и не зависает после 2-го раза
+            rec.continuous = true;
             rec.maxAlternatives = 1;
 
-            let sessionInterim = '';
-
             rec.onstart = () => {
-                lastSpeechActivityAt = Date.now();
+                isRecRunning = true;
             };
 
             rec.onresult = (event) => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
-                lastSpeechActivityAt = Date.now();
-                let interim = '';
+                if (!isVoiceActive) return;
+                let finalChunk = '';
+                let interimChunk = '';
+
                 for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const text = (event.results[i][0]?.transcript || '').trim();
-                    if (!text) continue;
-                    if (event.results[i].isFinal) {
-                        voiceCommittedText = [voiceCommittedText, text].filter(Boolean).join(' ');
-                        sessionInterim = '';
+                    const res = event.results[i];
+                    const txt = (res[0]?.transcript || '').trim();
+                    if (!txt) continue;
+                    if (res.isFinal) {
+                        finalChunk = [finalChunk, txt].filter(Boolean).join(' ');
                     } else {
-                        interim = [interim, text].filter(Boolean).join(' ');
+                        interimChunk = [interimChunk, txt].filter(Boolean).join(' ');
                     }
                 }
-                sessionInterim = interim;
-                const fullText = [voiceBaseText, voiceCommittedText, sessionInterim].filter(Boolean).join(' ');
-                promptInput.value = fullText;
+
+                if (finalChunk) {
+                    voiceCommittedText = [voiceCommittedText, finalChunk].filter(Boolean).join(' ');
+                    voiceLatestInterim = '';
+                } else {
+                    voiceLatestInterim = interimChunk;
+                }
+
+                const assembled = [voiceBaseText, voiceCommittedText, voiceLatestInterim].filter(Boolean).join(' ');
+                promptInput.value = assembled;
                 updateInputState();
             };
 
             rec.onerror = (e) => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
+                isRecRunning = false;
+                if (!isVoiceActive) return;
                 if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-                    showToast('Нет доступа к микрофону');
+                    showToast('Разрешите доступ к микрофону');
                     stopVoiceInput();
                     return;
                 }
-                setTimeout(() => {
-                    if (isVoiceActive && sessionToken === voiceSessionToken) {
-                        spawnSpeechRecognition(sessionToken);
-                    }
-                }, 140);
+                scheduleRecognitionRestart(150);
             };
 
             rec.onend = () => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) return;
-                // Если осталась нефинализированная фраза при закрытии сессии WebView — фиксируем её
-                if (sessionInterim) {
-                    voiceCommittedText = [voiceCommittedText, sessionInterim].filter(Boolean).join(' ');
-                    sessionInterim = '';
+                isRecRunning = false;
+                if (!isVoiceActive) return;
+                if (voiceLatestInterim) {
+                    voiceCommittedText = [voiceCommittedText, voiceLatestInterim].filter(Boolean).join(' ');
+                    voiceLatestInterim = '';
                 }
-                setTimeout(() => {
-                    if (isVoiceActive && sessionToken === voiceSessionToken) {
-                        spawnSpeechRecognition(sessionToken);
-                    }
-                }, 90);
+                scheduleRecognitionRestart(100);
             };
 
-            recognition = rec;
-            try {
-                rec.start();
-            } catch (e) {
-                setTimeout(() => {
-                    if (isVoiceActive && sessionToken === voiceSessionToken) {
-                        spawnSpeechRecognition(sessionToken);
-                    }
-                }, 180);
-            }
-
-            // Watchdog: если WebView молча завис без onend/onresult больше 4.5 сек — принудительно перезапускаем движок
-            voiceWatchdogTimer = setInterval(() => {
-                if (!isVoiceActive || sessionToken !== voiceSessionToken) {
-                    clearInterval(voiceWatchdogTimer);
-                    voiceWatchdogTimer = null;
-                    return;
-                }
-                if (Date.now() - lastSpeechActivityAt > 4500) {
-                    lastSpeechActivityAt = Date.now();
-                    spawnSpeechRecognition(sessionToken);
-                }
-            }, 1500);
+            sharedRecognition = rec;
+            return rec;
         }
 
-        async function startVoiceInput() {
+        function scheduleRecognitionRestart(delayMs) {
+            if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+            const token = voiceSessionId;
+            voiceRestartTimer = setTimeout(() => {
+                if (!isVoiceActive || token !== voiceSessionId || isRecRunning) return;
+                const rec = ensureSharedRecognition();
+                if (!rec) return;
+                try {
+                    rec.start();
+                } catch (err) {
+                    scheduleRecognitionRestart(220);
+                }
+            }, delayMs);
+        }
+
+        function startVoiceInput() {
             if (isVoiceActive) return;
             isVoiceActive = true;
-            voiceSessionToken += 1;
-            const currentToken = voiceSessionToken;
+            voiceSessionId += 1;
 
             voiceBaseText = promptInput.value.trim();
             voiceCommittedText = '';
-            lastSpeechActivityAt = Date.now();
+            voiceLatestInterim = '';
 
             document.getElementById('bottom-dock').style.opacity = '0';
             document.getElementById('bottom-dock').style.pointerEvents = 'none';
@@ -2325,31 +2382,19 @@
 
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
 
-            // Сначала запускаем распознавание речи прямо в контексте клика пользователя (важно для iOS Safari / Telegram WebView)
-            spawnSpeechRecognition(currentToken);
-
-            // Параллельно подключаем визуализацию волны (не блокируя SpeechRecognition)
-            let dataArray = null;
-            try {
-                if (mediaStream) {
-                    mediaStream.getTracks().forEach(t => t.stop());
-                    mediaStream = null;
-                }
-                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    if (isVoiceActive && currentToken === voiceSessionToken) {
-                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                        if (audioCtx.state === 'suspended') {
-                            await audioCtx.resume();
-                        }
-                        const source = audioCtx.createMediaStreamSource(mediaStream);
-                        analyser = audioCtx.createAnalyser();
-                        analyser.fftSize = 128;
-                        source.connect(analyser);
-                        dataArray = new Uint8Array(analyser.frequencyBinCount);
+            const rec = ensureSharedRecognition();
+            if (rec) {
+                if (isRecRunning) {
+                    try { rec.stop(); } catch (e) {}
+                    scheduleRecognitionRestart(120);
+                } else {
+                    try {
+                        rec.start();
+                    } catch (e) {
+                        scheduleRecognitionRestart(150);
                     }
                 }
-            } catch (e) {}
+            }
 
             const waveCanvas = document.getElementById('voice-wave-canvas');
             const ctx = waveCanvas.getContext('2d');
@@ -2357,19 +2402,15 @@
             waveCanvas.height = 600;
 
             let phase = 0;
+            let smoothEnergy = 0.22;
             function drawVoiceWave() {
-                if (!isVoiceActive || currentToken !== voiceSessionToken) return;
+                if (!isVoiceActive) return;
                 voiceAnimId = requestAnimationFrame(drawVoiceWave);
 
-                let energy = 0.14;
-                if (analyser && dataArray) {
-                    analyser.getByteFrequencyData(dataArray);
-                    let sum = 0;
-                    for (let i = 0; i < 28; i++) sum += dataArray[i];
-                    energy = Math.max(0.1, (sum / (28 * 255)) * 2.1);
-                } else {
-                    energy = 0.16 + Math.abs(Math.sin(phase * 1.6)) * 0.28;
-                }
+                const targetEnergy = voiceLatestInterim
+                    ? (0.36 + Math.abs(Math.sin(phase * 2.4)) * 0.34)
+                    : (0.16 + Math.abs(Math.sin(phase * 1.4)) * 0.16);
+                smoothEnergy += (targetEnergy - smoothEnergy) * 0.16;
 
                 const w = waveCanvas.width;
                 const h = waveCanvas.height;
@@ -2377,7 +2418,7 @@
 
                 const baseY = h * 0.74;
 
-                const blueAreaGrad = ctx.createLinearGradient(0, baseY - 190 * energy - 70, 0, h);
+                const blueAreaGrad = ctx.createLinearGradient(0, baseY - 190 * smoothEnergy - 70, 0, h);
                 blueAreaGrad.addColorStop(0, 'rgba(147, 197, 253, 0.0)');
                 blueAreaGrad.addColorStop(0.28, 'rgba(59, 130, 246, 0.56)');
                 blueAreaGrad.addColorStop(0.62, 'rgba(37, 99, 235, 0.62)');
@@ -2398,8 +2439,8 @@
                     const norm = x / w;
                     const env = Math.sin(norm * Math.PI);
                     const wave =
-                        Math.sin(norm * 6.0 + phase) * 50 * energy * env +
-                        Math.cos(norm * 10.5 - phase * 1.3) * 24 * energy * env;
+                        Math.sin(norm * 6.0 + phase) * 52 * smoothEnergy * env +
+                        Math.cos(norm * 10.5 - phase * 1.3) * 24 * smoothEnergy * env;
                     ctx.lineTo(x, baseY - wave - 12);
                 }
                 ctx.lineTo(w, h);
@@ -2414,8 +2455,8 @@
                     const norm = x / w;
                     const env = Math.sin(norm * Math.PI);
                     const wave =
-                        Math.sin(norm * 6.0 + phase) * 46 * energy * env +
-                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * energy * env;
+                        Math.sin(norm * 6.0 + phase) * 48 * smoothEnergy * env +
+                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * smoothEnergy * env;
                     ctx.lineTo(x, baseY - wave);
                 }
                 ctx.lineTo(w, h);
@@ -2428,8 +2469,8 @@
                     const norm = x / w;
                     const env = Math.sin(norm * Math.PI);
                     const wave =
-                        Math.sin(norm * 6.0 + phase) * 46 * energy * env +
-                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * energy * env;
+                        Math.sin(norm * 6.0 + phase) * 48 * smoothEnergy * env +
+                        Math.cos(norm * 10.5 - phase * 1.3) * 20 * smoothEnergy * env;
                     if (x === 0) ctx.moveTo(x, baseY - wave);
                     else ctx.lineTo(x, baseY - wave);
                 }
@@ -2440,7 +2481,7 @@
                 ctx.stroke();
                 ctx.shadowBlur = 0;
 
-                phase += 0.085;
+                phase += 0.09;
             }
             drawVoiceWave();
         }
@@ -2448,23 +2489,19 @@
         function stopVoiceInput() {
             if (!isVoiceActive) return;
             isVoiceActive = false;
-            voiceSessionToken += 1;
+            voiceSessionId += 1;
 
+            if (voiceRestartTimer) {
+                clearTimeout(voiceRestartTimer);
+                voiceRestartTimer = null;
+            }
             if (voiceAnimId) {
                 cancelAnimationFrame(voiceAnimId);
                 voiceAnimId = null;
             }
-            teardownSpeechRecognition();
-
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(t => t.stop());
-                mediaStream = null;
+            if (sharedRecognition && isRecRunning) {
+                try { sharedRecognition.stop(); } catch (e) {}
             }
-            if (audioCtx) {
-                try { audioCtx.close(); } catch (e) {}
-                audioCtx = null;
-            }
-            analyser = null;
 
             document.getElementById('voice-overlay').classList.remove('active');
             document.getElementById('bottom-dock').style.opacity = '1';
@@ -2474,7 +2511,7 @@
         }
 
         /* ==========================================================================
-           8. GENERATION FLOW (3D DIAMOND CRAFTING + DISSOLVE TO RESULT)
+           8. GENERATION FLOW
            ========================================================================== */
         const DEMO_SAMPLE_IMAGES = {
             portrait: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
@@ -2500,6 +2537,7 @@
 
             switchScreen('screen-create');
             document.body.classList.add('is-generating');
+            syncHomeAmbientEffects();
             DiamondEngine.startCrafting();
 
             const finishAndShowResult = (imgUrl) => {
@@ -2529,10 +2567,6 @@
                     }
 
                     openedFrom = 'create';
-                    const resScreen = document.getElementById('screen-result');
-                    resScreen.classList.remove('dissolve-enter');
-                    void resScreen.offsetWidth;
-                    resScreen.classList.add('dissolve-enter');
                     switchScreen('screen-result');
                     fetchBalance();
                     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
@@ -2543,7 +2577,7 @@
                 setTimeout(() => {
                     const demoUrl = DEMO_SAMPLE_IMAGES[currentFormat] || DEMO_SAMPLE_IMAGES.portrait;
                     finishAndShowResult(demoUrl);
-                }, 4200);
+                }, 8200);
                 return;
             }
 
@@ -2574,6 +2608,7 @@
                 if (data.error) {
                     document.body.classList.remove('is-generating');
                     DiamondEngine.resetToIdle();
+                    syncHomeAmbientEffects();
                     if (tg) tg.showAlert(data.error);
                     else showToast(data.error);
                     switchScreen(isUpscale ? 'screen-result' : 'screen-create');
@@ -2585,16 +2620,23 @@
                 setTimeout(() => {
                     const demoUrl = DEMO_SAMPLE_IMAGES[currentFormat] || DEMO_SAMPLE_IMAGES.portrait;
                     finishAndShowResult(demoUrl);
-                }, 3200);
+                }, 7600);
             }
         }
 
         /* ==========================================================================
-           9. NAVIGATION, HISTORY, BALANCE & PROFILE HANDLERS
+           9. NAVIGATION, HISTORY, BALANCE & PROFILE HANDLERS (ПЛАВНЫЕ ПЕРЕХОДЫ)
            ========================================================================== */
         function switchScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.screen').forEach(s => {
+                if (s.id !== id) {
+                    s.classList.remove('active');
+                }
+            });
+            const target = document.getElementById(id);
+            if (target) {
+                target.classList.add('active');
+            }
 
             const diamondStage = document.getElementById('diamond-stage');
             if (id === 'screen-create' && currentHomeTab === 'idea') {
@@ -2617,7 +2659,6 @@
         }
 
         function handleBalanceClick() {
-            triggerIconAnim(document.getElementById('icon-balance-token'), 'anim-token-active', 620);
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
             showToast('Пополнение баланса скоро будет доступно');
         }
@@ -2649,12 +2690,9 @@
         }
 
         function openHistoryScreen() {
-            triggerIconAnim(document.getElementById('icon-history-btn'), 'anim-history-active', 500);
             if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
-            setTimeout(() => {
-                switchScreen('screen-history');
-                loadHistory();
-            }, 180);
+            switchScreen('screen-history');
+            loadHistory();
         }
 
         async function loadHistory() {
